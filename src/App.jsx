@@ -1282,19 +1282,6 @@ async function startEditMeal(meal) {
   setShowEditPopup(true);
 }
 
-if (isLoading) {
-  return (
-    <div
-      style={{
-        textAlign: "center",
-        padding: "50px",
-      }}
-    >
-      Ielādē...
-    </div>
-  );
-}
-
 if (!session) {
 
   return (
