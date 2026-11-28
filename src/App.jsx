@@ -98,7 +98,6 @@ export default function App() {
   const [showCreateDbPopup,  setShowCreateDbPopup] = useState(false);
   const [newDatabaseName,  setNewDatabaseName] = useState("");
   const [loadingDatabase, setLoadingDatabase] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
 
 function TopNavigation() {
   return (
@@ -881,13 +880,8 @@ if (data.length > 0) {
 
   await loadDatabaseInfo(dbId);
   setLoadingDatabase(false);
-
-  if (error) {
-  console.log(error);
+  setIsLoading(false);
   setLoadingDatabase(false);
-  return;
-}
-setIsLoading(false);
 }
 }
 
@@ -909,6 +903,8 @@ async function loadDatabaseInfo(id) {
 }
 
 async function loadMealPlans() {
+
+if (!session) return;
 
   const { data, error } =
     await supabase
@@ -1197,6 +1193,7 @@ async function removeDatabase() {
   setHasDatabase(false);
   setDatabaseId(null);
   setDatabaseName("");
+  setCurrentPage("mealPlans");
 }
 
 async function renameSide(oldName) {
