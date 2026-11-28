@@ -98,6 +98,7 @@ export default function App() {
   const [showCreateDbPopup,  setShowCreateDbPopup] = useState(false);
   const [newDatabaseName,  setNewDatabaseName] = useState("");
   const [loadingDatabase, setLoadingDatabase] = useState(true);
+  const [pendingInvites, setPendingInvites] = useState([]);
 
 function TopNavigation() {
   return (
@@ -164,6 +165,65 @@ const pageTitleStyle = {
   fontSize: "28px",
   fontWeight: "bold",
 };
+
+async function acceptInvite(invite) {
+
+  await supabase
+    .from("user_databases")
+    .insert([
+      {
+        user_id: session.user.id,
+        database_id:
+          invite.database_id
+      }
+    ]);
+
+  await supabase
+    .from("database_invites")
+    .update({
+      status: "accepted"
+    })
+    .eq("id", invite.id);
+
+  await loadUserDatabases(
+  session.user.id
+);
+
+setPendingInvites([]);
+}
+
+async function declineInvite(invite) {
+
+  await supabase
+    .from("database_invites")
+    .update({
+      status: "declined"
+    })
+    .eq("id", invite.id);
+
+    setPendingInvites([]);
+}
+
+async function shareDatabase(email) {
+
+  const { error } =
+    await supabase
+      .from("database_invites")
+      .insert([
+        {
+          database_id: databaseId,
+          invited_email: email,
+          invited_by: session.user.id,
+        }
+      ]);
+
+  if (error) {
+    alert("Kļūda");
+    return;
+  }
+
+  alert("Ielūgums nosūtīts");
+}
 
 async function signInGoogle() {
   await supabase.auth.signInWithOAuth({
@@ -407,7 +467,7 @@ async function saveMealPlan() {
       .insert([
         {
           plan: mealPlan,
-          user_id: session.user.id
+          database_id: databaseId
         },
       ]);
 
@@ -899,15 +959,15 @@ async function loadDatabaseInfo(id) {
 
 async function loadMealPlans() {
 
-if (!session) return;
+if (!databaseId) return;
 
   const { data, error } =
     await supabase
       .from("meal_plans")
 .select("*")
 .eq(
-  "user_id",
-  session.user.id
+  "database_id",
+  databaseId
 )
 .order("id", {
         ascending: false,
@@ -1026,6 +1086,14 @@ useEffect(() => {
 
 useEffect(() => {
 
+  if (!databaseId) return;
+
+  loadMealPlans();
+
+}, [databaseId]);
+
+useEffect(() => {
+
   const getSession = async () => {
 
     const {
@@ -1035,9 +1103,12 @@ useEffect(() => {
     setSession(session);
 
     if (session) {
+    await checkInvites(session);
+    }
+
+    if (session) {
       loadUserDatabases(
         session.user.id);
-      loadMealPlans();
     }
   };
 
@@ -1046,17 +1117,21 @@ useEffect(() => {
   const {
     data: { subscription },
   } = supabase.auth.onAuthStateChange(
-    (_event, session) => {
+  async (_event, session) => {
 
-      setSession(session);
+    setSession(session);
 
-      if (session) {
-        loadUserDatabases(
-          session.user.id);
-        loadMealPlans();
-      }
+    if (session) {
+
+      await checkInvites(session);
+
+      await loadUserDatabases(
+        session.user.id
+      );
+
     }
-  );
+  }
+);
 
   return () => {
     subscription.unsubscribe();
@@ -1091,7 +1166,7 @@ async function attachTomDatabase() {
     alert("Kļūda");
     return;
   }
-  
+
   setCurrentPage("home");
   setHasDatabase(true);
   setDatabaseId(1);
@@ -1099,6 +1174,24 @@ async function attachTomDatabase() {
     session.user.id
   );
 
+}
+
+async function checkInvites(session) {
+
+  const { data } =
+    await supabase
+      .from("database_invites")
+      .select("*")
+      .eq(
+        "invited_email",
+        session.user.email
+      )
+      .eq(
+        "status",
+        "pending"
+      );
+
+  setPendingInvites(data || []);
 }
 
 async function createDatabase() {
@@ -1628,6 +1721,22 @@ if (currentPage === "settings") {
   }}
 >
   📦 Noņemt datubāzi no konta
+</button>
+
+<button
+onClick={async () => {
+
+  const email = prompt(
+    "Norādi lietotāja e-pastu"
+  );
+
+  if (!email) return;
+
+  await shareDatabase(email);
+
+}}
+>
+  👥 Kopīgot
 </button>
 
 <button
@@ -2506,6 +2615,45 @@ newMealSelectedTags.length === 0 && (
 function isInMealPlan(meal) {
   return mealPlan[meal.type]?.some(
     (m) => m.name === meal.name
+  );
+}
+
+if (pendingInvites.length > 0) {
+  return (
+    <div
+      style={{
+        maxWidth: "380px",
+        margin: "0 auto",
+        padding: "20px",
+      }}
+    >
+      <h2>📨 Ielūgums</h2>
+
+      <p>
+        Jūs esat uzaicināts
+        pievienoties datubāzei
+      </p>
+
+      <button
+        onClick={() =>
+          acceptInvite(
+            pendingInvites[0]
+          )
+        }
+      >
+        ✅ Pieņemt
+      </button>
+
+      <button
+        onClick={() =>
+          declineInvite(
+            pendingInvites[0]
+          )
+        }
+      >
+        ❌ Atteikt
+      </button>
+    </div>
   );
 }
 
