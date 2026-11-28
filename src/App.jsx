@@ -976,18 +976,18 @@ const { data: saladsData } =
       databaseId
     );
 
-    setAllSides(
+setAllSides(
   [...new Set(
-    sidesData.map(
-      (side) => side.side_name
+    (sidesData || []).map(
+      side => side.side_name
     )
   )]
 );
 
 setAllSalads(
   [...new Set(
-    saladsData.map(
-      (salad) => salad.salad_name
+    (saladsData || []).map(
+      salad => salad.salad_name
     )
   )]
 );
@@ -1323,21 +1323,9 @@ if (!session) {
   );
 }
 
-if (session && loadingDatabase) {
-  return (
-    <div
-      style={{
-        textAlign: "center",
-        padding: "40px",
-      }}
-    >
-      Ielādē...
-    </div>
-  );
-}
-
 if (
   session &&
+  !loadingDatabase &&
   !hasDatabase
 ) {
   return (
@@ -1458,18 +1446,22 @@ if (
         }}
       />
 
-      <button
-        onClick={
-          createDatabase
-        }
-        style={{
-          width: "100%",
-          padding: "12px",
-          borderRadius: "12px",
-        }}
-      >
-        Izveidot jaunu datubāzi
-      </button>
+<button
+onClick={createDatabase}
+style={{
+width: "100%",
+padding: "14px",
+borderRadius: "12px",
+border: "2px solid #000",
+backgroundColor: "#fff",
+fontWeight: "bold",
+color: "#000",
+fontSize: "18px",
+cursor: "pointer",
+}}
+>
+➕ Izveidot jaunu datubāzi
+</button>
 
     </div>
   </div>
@@ -1647,6 +1639,8 @@ if (currentPage === "settings") {
     backgroundColor: "#fff",
     cursor: "pointer",
     fontWeight: "bold",
+    color: "#000",
+    fontSize: "18px",
   }}
 >
   Iziet
