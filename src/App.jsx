@@ -857,32 +857,27 @@ async function loadUserDatabases(userId) {
     await supabase
       .from("user_databases")
       .select("*")
-      .eq(
-        "user_id",
-        userId
-      );
+      .eq("user_id", userId);
 
   if (error) {
     console.log(error);
+    setLoadingDatabase(false);
     return;
   }
 
-setHasDatabase(
-  data.length > 0
-);
+  setHasDatabase(data.length > 0);
 
-if (data.length > 0) {
+  if (data.length > 0) {
 
-  const dbId =
-    data[0].database_id;
+    const dbId =
+      data[0].database_id;
 
-  setDatabaseId(dbId);
+    setDatabaseId(dbId);
 
-  await loadDatabaseInfo(dbId);
+    await loadDatabaseInfo(dbId);
+  }
+
   setLoadingDatabase(false);
-  setIsLoading(false);
-  setLoadingDatabase(false);
-}
 }
 
 async function loadDatabaseInfo(id) {
@@ -1044,7 +1039,6 @@ useEffect(() => {
         session.user.id);
       loadMealPlans();
     }
-    setIsLoading(false);
   };
 
   getSession();
