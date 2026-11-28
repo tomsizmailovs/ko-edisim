@@ -1091,13 +1091,14 @@ async function attachTomDatabase() {
     alert("Kļūda");
     return;
   }
-
+  
+  setCurrentPage("home");
   setHasDatabase(true);
   setDatabaseId(1);
   await loadUserDatabases(
     session.user.id
   );
-  setCurrentPage("home");
+
 }
 
 async function createDatabase() {
