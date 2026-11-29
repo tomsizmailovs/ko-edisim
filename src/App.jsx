@@ -1735,6 +1735,17 @@ onClick={async () => {
   await shareDatabase(email);
 
 }}
+  style={{
+    width: "100%",
+    padding: "12px",
+    borderRadius: "12px",
+    border: "2px solid #000",
+    backgroundColor: "#fff",
+    cursor: "pointer",
+    fontWeight: "bold",
+    color: "#000",
+    fontSize: "18px",
+  }}
 >
   👥 Kopīgot
 </button>
