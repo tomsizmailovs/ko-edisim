@@ -1764,7 +1764,7 @@ onClick={async () => {
     fontSize: "18px",
   }}
 >
-  Iziet
+  🚪 Iziet
 </button>
 
 </div>
