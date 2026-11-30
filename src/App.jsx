@@ -281,7 +281,7 @@ const [showSaveWarning,
       setShowSaveWarning]
       = useState(false);
   
-const [newMealType, setNewMealType] = useState([]);
+const [newMealTypes, setNewMealTypes] = useState([]);
 
 const [newMealImage, setNewMealImage] =
   useState(null);
@@ -443,7 +443,7 @@ if (tag === "Zivs") {
 function resetMealForm() {
   setEditingMeal(null);
   setNewMealName("");
-  setNewMealType("");
+  setNewMealTypes([]);
   setNewMealSelectedTags([]);
   setNewMealImage(null);
   setHasSides(false);
@@ -639,7 +639,7 @@ database_id: databaseId,
 alert("Ēdiens saglabāts!");
 
 setNewMealName("");
-setNewMealType("");
+setNewMealTypes([]);
 setNewMealSelectedTags([]);
 setNewMealImage(null);
 setHasSides(false);
@@ -700,7 +700,7 @@ database_id: databaseId,
   alert("Ēdiens saglabāts!");
 
   setNewMealName("");
-  setNewMealType("");
+  setNewMealTypes([]);
   setNewMealSelectedTags([]);
   setNewMealImage(null);
   setHasSides(false);
@@ -1055,7 +1055,7 @@ setAllSalads(
   const formattedMeals = mealsData.map(
     (meal) => ({
       name: meal.name,
-      types: meal.meal_types,
+      types: meal.meal_types || [],
 
       tags: tagsData
         .filter(
@@ -1360,7 +1360,7 @@ async function startEditMeal(meal) {
 
   setNewMealName(meal.name);
 
-  setNewMealType(meal.type);
+  setNewMealTypes(meal.types || []);
 
   setNewMealSelectedTags(
     meal.tags || []
@@ -1816,11 +1816,6 @@ if (card.value === "addSalad") {
   return;
 }
 
-        const nextType = 
-          newMealType === card.value
-            ? ""
-            : card.value;
-
           if (
   newMealTypes.includes(card.value)
 ) {
@@ -1845,15 +1840,15 @@ if (card.value === "addSalad") {
         fontWeight: "bold",
         fontSize: "16px",
         border:
-          newMealType === card.value
+          newMealTypes.includes(card.value)
             ? "3px solid #0D4715"
             : "3px solid black",
         backgroundColor:
-          newMealType === card.value
+          newMealTypes.includes(card.value)
             ? "#4CAF50"
             : "#f5f5f5",
         color:
-          newMealType === card.value
+          newMealTypes.includes(card.value)
             ? "white"
             : "black",
         cursor: "pointer",
@@ -3206,24 +3201,43 @@ onClick={() => {
  {mealTypes.map((type) => (
   <button
     key={type.value}
-    onClick={() =>
-      setNewMealType(type.value)
-    }
+onClick={() => {
+
+  if (
+    newMealTypes.includes(type.value)
+  ) {
+
+    setNewMealTypes(
+      newMealTypes.filter(
+        t => t !== type.value
+      )
+    );
+
+  } else {
+
+    setNewMealTypes([
+      ...newMealTypes,
+      type.value
+    ]);
+
+  }
+
+}}
     style={{
       padding: "12px",
       borderRadius: "12px",
       border:
-        newMealType === type.value
+        newMealTypes.includes(type.value)
           ? "3px solid #0D4715"
           : "3px solid black",
 
       backgroundColor:
-        newMealType === type.value
+        newMealTypes.includes(type.value)
           ? "#4CAF50"
           : "#f5f5f5",
 
       color:
-        newMealType === type.value
+        newMealTypes.includes(type.value)
           ? "white"
           : "black",
       fontWeight: "bold",
