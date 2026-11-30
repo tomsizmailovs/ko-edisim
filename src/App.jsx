@@ -280,8 +280,7 @@ const [showSaveWarning,
       setShowSaveWarning]
       = useState(false);
   
-const [newMealType, setNewMealType] =
-  useState("");
+const [newMealType, setNewMealType] = useState([]);
 
 const [newMealImage, setNewMealImage] =
   useState(null);
@@ -597,7 +596,7 @@ const { data, error } = await supabase
   .insert([
     {
       name: newMealName,
-      meal_type: newMealType,
+      meal_types: newMealTypes,
       image_url: imageUrl,
       has_sides: hasSides,
       has_salads: hasSalads,
@@ -665,7 +664,7 @@ async function forceSaveMeal() {
       .insert([
         {
           name: newMealName,
-          meal_type: newMealType,
+          meal_types: newMealTypes,
           image_url: imageUrl,
           has_sides: hasSides,
           has_salads: hasSalads,
@@ -733,7 +732,7 @@ async function updateMeal() {
     .from("meals")
     .update({
       name: newMealName,
-      meal_type: newMealType,
+      meal_types: newMealTypes,
       image_url: imageUrl,
       has_sides: hasSides,
       has_salads: hasSalads,
@@ -1055,7 +1054,7 @@ setAllSalads(
   const formattedMeals = mealsData.map(
     (meal) => ({
       name: meal.name,
-      type: meal.meal_type,
+      types: meal.meal_types,
 
       tags: tagsData
         .filter(
@@ -1140,7 +1139,8 @@ useEffect(() => {
 }, []);
 
 const filteredMeals = meals.filter((meal) => {
-  if (meal.type !== mealType) return false;
+  if (!meal.types.includes(mealType))
+    return false;
 
   return selectedTags.every((tag) =>
     meal.tags.includes(tag)
@@ -1820,7 +1820,20 @@ if (card.value === "addSalad") {
             ? ""
             : card.value;
 
-          setNewMealType(nextType);
+          if (
+  newMealTypes.includes(card.value)
+) {
+  setNewMealTypes(
+    newMealTypes.filter(
+      t => t !== card.value
+    )
+  );
+} else {
+  setNewMealTypes([
+    ...newMealTypes,
+    card.value
+  ]);
+}
           setNewMealSelectedTags([]);
           setHasSides(false);
           setHasSalads(false);
