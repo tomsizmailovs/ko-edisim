@@ -185,11 +185,9 @@ async function acceptInvite(invite) {
     })
     .eq("id", invite.id);
 
-  await loadUserDatabases(
-  session.user.id
-);
-
-setPendingInvites([]);
+  await loadUserDatabases(session.user.id);
+  setCurrentPage("mealPlans");
+  setPendingInvites([]);
 }
 
 async function declineInvite(invite) {
@@ -202,6 +200,8 @@ async function declineInvite(invite) {
     .eq("id", invite.id);
 
     setPendingInvites([]);
+    setHasDatabase(false);
+    setDatabaseId(null);
 }
 
 async function shareDatabase(email) {
@@ -214,6 +214,7 @@ async function shareDatabase(email) {
           database_id: databaseId,
           invited_email: email,
           invited_by: session.user.id,
+          sender_email: session.user.email,
         }
       ]);
 
@@ -2642,7 +2643,9 @@ function isInMealPlan(meal) {
   );
 }
 
-if (pendingInvites.length > 0) {
+if (pendingInvites.length > 0 &&
+  !hasDatabase
+) {
   return (
     <div
       style={{
@@ -2654,9 +2657,16 @@ if (pendingInvites.length > 0) {
       <h2>📨 Ielūgums</h2>
 
       <p>
-        Jūs esat uzaicināts
-        pievienoties datubāzei
+        Esat saņēmis uzaicinājumu no:
       </p>
+
+      <p
+style={{
+  fontWeight: "bold"
+}}
+>
+{pendingInvites[0].sender_email}
+</p>
 
       <button
         onClick={() =>
