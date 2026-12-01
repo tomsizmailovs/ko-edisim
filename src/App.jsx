@@ -1744,7 +1744,9 @@ if (currentPage === "settings") {
 {sentInvites.length === 0 ? (
   <p>Nav nosūtītu uzaicinājumu</p>
 ) : (
-  sentInvites.map((invite) => (
+  sentInvites
+  .filter((invite) => invite.status !== "declined")
+  .map((invite) => (
     <div
       key={invite.id}
       style={{
@@ -2475,7 +2477,7 @@ newMealSelectedTags.length === 0 && (
           textAlign: "center",
           marginTop: "0",
           marginBottom: "8px",
-          color: "#000",
+          color: "#fff",
         }}
       >
         {mealType}
@@ -3371,7 +3373,7 @@ onClick={() => {
           textAlign: "center",
           marginTop: "0",
           marginBottom: "8px",
-          color: "#000",
+          color: "#fff",
         }}
       >
         {mealType}
