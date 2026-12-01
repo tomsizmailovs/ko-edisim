@@ -2627,11 +2627,13 @@ newMealSelectedTags.length === 0 && (
 
 {newMealTypes.length > 0 && <DoubleLine />}
 
-{primaryMealType === "Brokastis" && (
+{newMealTypes.length > 0 &&
+ primaryMealType === "Brokastis" && (
   <DoubleLine />
 )}
 
-{primaryMealType === "Deserts" && (
+{newMealTypes.length > 0 &&
+ primaryMealType === "Deserts" && (
   <DoubleLine />
 )}
 
@@ -3362,7 +3364,7 @@ onClick={() => {
           textAlign: "center",
           marginTop: "0",
           marginBottom: "8px",
-          color: "#fff",
+          color: "#000",
         }}
       >
         {mealType}
