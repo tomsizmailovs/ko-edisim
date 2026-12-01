@@ -99,6 +99,7 @@ export default function App() {
   const [newDatabaseName,  setNewDatabaseName] = useState("");
   const [loadingDatabase, setLoadingDatabase] = useState(true);
   const [pendingInvites, setPendingInvites] = useState([]);
+  const [sentInvites, setSentInvites] =  useState([]);
 
 function TopNavigation() {
   return (
@@ -204,6 +205,21 @@ async function declineInvite(invite) {
     setDatabaseId(null);
 }
 
+async function loadSentInvites() {
+
+  const { data } =
+    await supabase
+      .from("database_invites")
+      .select("*")
+      .eq(
+        "database_id",
+        databaseId
+      );
+
+  setSentInvites(data || []);
+
+}
+
 async function shareDatabase(email) {
 
   const { error } =
@@ -224,6 +240,7 @@ async function shareDatabase(email) {
   }
 
   alert("Ielūgums nosūtīts");
+  await loadSentInvites();
 }
 
 async function signInGoogle() {
@@ -1146,6 +1163,14 @@ useEffect(() => {
 
 }, []);
 
+useEffect(() => {
+
+  if (!databaseId) return;
+
+  loadSentInvites();
+
+}, [databaseId]);
+
 const filteredMeals = meals.filter((meal) => {
   if (!meal.types.includes(mealType))
     return false;
@@ -1709,6 +1734,47 @@ if (currentPage === "settings") {
   <p>
     {databaseName}
   </p>
+
+  <hr />
+
+<p>
+  <b>Nosūtītie uzaicinājumi:</b>
+</p>
+
+{sentInvites.length === 0 ? (
+  <p>Nav nosūtītu uzaicinājumu</p>
+) : (
+  sentInvites.map((invite) => (
+    <div
+      key={invite.id}
+      style={{
+        padding: "6px 0",
+        borderBottom:
+          "1px solid #ddd",
+      }}
+    >
+      <div>
+        {invite.invited_email}
+      </div>
+
+      <div
+        style={{
+          fontSize: "13px",
+          color: "#666",
+        }}
+      >
+        {invite.status === "pending" &&
+          "⏳ Gaida atbildi"}
+
+        {invite.status === "accepted" &&
+          "✅ Pieņemts"}
+
+        {invite.status === "declined" &&
+          "❌ Atteikts"}
+      </div>
+    </div>
+  ))
+)}
 
   <hr />
 
@@ -3162,10 +3228,10 @@ onClick={() => {
         backgroundColor: "white",
         width: "100%",
         maxWidth: "360px",
-        maxHeight: "90vh",
+        maxHeight: "75vh",
         overflowY: "auto",
         borderRadius: "16px",
-        padding: "16px",
+        padding: "12px",
       }}
     >
 
