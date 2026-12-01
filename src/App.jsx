@@ -2460,7 +2460,7 @@ newMealSelectedTags.length === 0 && (
 />
 )}
 
-<DoubleLine />
+{newMealTypes.length > 0 && <DoubleLine />}
 
 {newMealTypes.map(
   (mealType, mealTypeIndex) => (
@@ -3443,7 +3443,7 @@ onClick={() => {
   )
 )}
 
-  <DoubleLine />
+{newMealTypes.length > 0 && <DoubleLine />}
 
 {(
   primaryMealType === "Pusdienas" ||
