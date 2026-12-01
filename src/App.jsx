@@ -2553,10 +2553,7 @@ newMealSelectedTags.length === 0 && (
   )
 )}
 
-  {(
-  primaryMealType === "Pusdienas" ||
-  primaryMealType === "Vakariņas"
-) && <DoubleLine />}
+{newMealTypes.length > 0 && <DoubleLine />}
 
 <div
   style={{
@@ -2628,10 +2625,7 @@ newMealSelectedTags.length === 0 && (
 </div>
 )}
 
-{(
-  primaryMealType === "Pusdienas" ||
-  primaryMealType === "Vakariņas"
-) && <DoubleLine />}
+{newMealTypes.length > 0 && <DoubleLine />}
 
 {primaryMealType === "Brokastis" && (
   <DoubleLine />
