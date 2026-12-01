@@ -1763,6 +1763,7 @@ onClick={async () => {
   style={{
     width: "100%",
     padding: "12px",
+    marginTop: "16px",
     borderRadius: "12px",
     border: "2px solid #000",
     backgroundColor: "#fff",
@@ -2857,7 +2858,7 @@ onTouchStart={() => {
   longPressRef.current =
     setTimeout(() => {
       startEditMeal(meal);
-    }, 700);
+    }, 1200);
 }}
 
 onTouchEnd={() => {
