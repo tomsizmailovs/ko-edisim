@@ -2460,17 +2460,10 @@ newMealSelectedTags.length === 0 && (
 />
 )}
 
-{newMealTypes.length > 0 &&
- primaryMealType !== "Deserts" && (
-  <DoubleLine />
-)}
-
 {newMealTypes.map(
   (mealType) => (
 
     <div key={mealType}>
-
-      <DoubleLine />
 
       <h3
         style={{
@@ -3359,14 +3352,10 @@ onClick={() => {
 ))}
 </div>
 
-<DoubleLine />
-
 {newMealTypes.map(
   (mealType) => (
 
     <div key={mealType}>
-
-      <DoubleLine />
 
       <h3
         style={{
