@@ -2392,9 +2392,10 @@ newMealSelectedTags.length === 0 && (
 />
 )}
 
-{newMealTypes && (
-  primaryMealType !== "Deserts"
-) && <DoubleLine />}
+{newMealTypes.length > 0 &&
+ primaryMealType !== "Deserts" && (
+  <DoubleLine />
+)}
 
 {primaryMealType &&
   filterGroups[primaryMealType]?.length > 0 && (
