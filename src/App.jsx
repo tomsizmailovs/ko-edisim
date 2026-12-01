@@ -2463,69 +2463,96 @@ newMealSelectedTags.length === 0 && (
   <DoubleLine />
 )}
 
-{primaryMealType &&
-  filterGroups[primaryMealType]?.length > 0 && (
+{newMealTypes.map(
+  (mealType) => (
 
-<div
-  style={{
-    display: "flex",
-    flexDirection: "column",
-    gap: "4px",
-  }}
->
-  {filterGroups[primaryMealType]?.map(
-    (group, index) => (
-      <div
-        key={index}
+    <div key={mealType}>
+
+      <DoubleLine />
+
+      <h3
         style={{
-          display: "grid",
-          gridTemplateColumns:
-            group.length === 2
-              ? "1fr 1fr"
-              : group.length === 3
-              ? "1fr 1fr 1fr"
-              : group.length === 4
-              ? "1fr 1fr 1fr 1fr"
-              : "1fr",
-          gap: "8px",
-          width: "100%",
+          textAlign: "center",
+          marginTop: "0",
+          marginBottom: "8px",
+          color: "#000",
         }}
       >
-        {group.map((tag) => (
-          <button
-            key={tag}
-            type="button"
-            onClick={() =>
-              toggleNewMealTag(tag)
-            }
-            style={{
-              padding: "10px",
-              borderRadius: "12px",
-              fontSize: "15px",
-              border:
-                newMealSelectedTags.includes(tag)
-                  ? "2px solid #0D4715"
-                  : "2px solid black",
-              backgroundColor:
-                newMealSelectedTags.includes(tag)
-                  ? "#4CAF50"
-                  : "#f5f5f5",
-              color:
-                newMealSelectedTags.includes(tag)
-                  ? "white"
-                  : "black",
-              fontWeight: "bold",
-              cursor: "pointer",
-            }}
-          >
-            {tag}
-          </button>
-        ))}
+        {mealType}
+      </h3>
+
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "4px",
+        }}
+      >
+
+        {filterGroups[mealType]?.map(
+          (group, index) => (
+
+            <div
+              key={index}
+              style={{
+                display: "grid",
+                gridTemplateColumns:
+                  group.length === 2
+                    ? "1fr 1fr"
+                    : group.length === 3
+                    ? "1fr 1fr 1fr"
+                    : group.length === 4
+                    ? "1fr 1fr 1fr 1fr"
+                    : "1fr",
+                gap: "8px",
+                width: "100%",
+              }}
+            >
+
+              {group.map((tag) => (
+
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() =>
+                    toggleNewMealTag(tag)
+                  }
+                  style={{
+                    padding: "10px",
+                    borderRadius: "12px",
+                    fontSize: "15px",
+                    border:
+                      newMealSelectedTags.includes(tag)
+                        ? "2px solid #0D4715"
+                        : "2px solid black",
+                    backgroundColor:
+                      newMealSelectedTags.includes(tag)
+                        ? "#4CAF50"
+                        : "#f5f5f5",
+                    color:
+                      newMealSelectedTags.includes(tag)
+                        ? "white"
+                        : "black",
+                    fontWeight: "bold",
+                    cursor: "pointer",
+                  }}
+                >
+                  {tag}
+                </button>
+
+              ))}
+
+            </div>
+
+          )
+        )}
+
       </div>
-    )
-  )}
-</div>
-  )}
+
+    </div>
+
+  )
+)}
 
   {(
   primaryMealType === "Pusdienas" ||
@@ -3332,69 +3359,96 @@ onClick={() => {
 
 <DoubleLine />
 
-{primaryMealType &&
-  filterGroups[primaryMealType]?.length > 0 && (
+{newMealTypes.map(
+  (mealType) => (
 
-<div
-  style={{
-    display: "flex",
-    flexDirection: "column",
-    gap: "4px",
-  }}
->
-  {filterGroups[primaryMealType]?.map(
-    (group, index) => (
-      <div
-        key={index}
+    <div key={mealType}>
+
+      <DoubleLine />
+
+      <h3
         style={{
-          display: "grid",
-          gridTemplateColumns:
-            group.length === 2
-              ? "1fr 1fr"
-              : group.length === 3
-              ? "1fr 1fr 1fr"
-              : group.length === 4
-              ? "1fr 1fr 1fr 1fr"
-              : "1fr",
-          gap: "8px",
-          width: "100%",
+          textAlign: "center",
+          marginTop: "0",
+          marginBottom: "8px",
+          color: "#000",
         }}
       >
-        {group.map((tag) => (
-          <button
-            key={tag}
-            type="button"
-            onClick={() =>
-              toggleNewMealTag(tag)
-            }
-            style={{
-              padding: "10px",
-              borderRadius: "12px",
-              fontSize: "14px",
-              border:
-                newMealSelectedTags.includes(tag)
-                  ? "2px solid #0D4715"
-                  : "2px solid black",
-              backgroundColor:
-                newMealSelectedTags.includes(tag)
-                  ? "#4CAF50"
-                  : "#f5f5f5",
-              color:
-                newMealSelectedTags.includes(tag)
-                  ? "white"
-                  : "black",
-              fontWeight: "bold",
-              cursor: "pointer",
-            }}
-          >
-            {tag}
-          </button>
-        ))}
+        {mealType}
+      </h3>
+
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "4px",
+        }}
+      >
+
+        {filterGroups[mealType]?.map(
+          (group, index) => (
+
+            <div
+              key={index}
+              style={{
+                display: "grid",
+                gridTemplateColumns:
+                  group.length === 2
+                    ? "1fr 1fr"
+                    : group.length === 3
+                    ? "1fr 1fr 1fr"
+                    : group.length === 4
+                    ? "1fr 1fr 1fr 1fr"
+                    : "1fr",
+                gap: "8px",
+                width: "100%",
+              }}
+            >
+
+              {group.map((tag) => (
+
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() =>
+                    toggleNewMealTag(tag)
+                  }
+                  style={{
+                    padding: "10px",
+                    borderRadius: "12px",
+                    fontSize: "15px",
+                    border:
+                      newMealSelectedTags.includes(tag)
+                        ? "2px solid #0D4715"
+                        : "2px solid black",
+                    backgroundColor:
+                      newMealSelectedTags.includes(tag)
+                        ? "#4CAF50"
+                        : "#f5f5f5",
+                    color:
+                      newMealSelectedTags.includes(tag)
+                        ? "white"
+                        : "black",
+                    fontWeight: "bold",
+                    cursor: "pointer",
+                  }}
+                >
+                  {tag}
+                </button>
+
+              ))}
+
+            </div>
+
+          )
+        )}
+
       </div>
-    )
-  )}
-</div>
-  )}
+
+    </div>
+
+  )
+)}
 
   <DoubleLine />
 
