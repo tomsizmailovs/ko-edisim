@@ -277,14 +277,12 @@ const [showSidesPopup, setShowSidesPopup] =
 const [showSaladsPopup, setShowSaladsPopup] =
   useState(false);
 
-const [showSaveWarning,
-      setShowSaveWarning]
-      = useState(false);
+const [showSaveWarning, setShowSaveWarning]  = useState(false);
   
 const [newMealTypes, setNewMealTypes] = useState([]);
+const primaryMealType =  newMealTypes[0] || "";
 
-const [newMealImage, setNewMealImage] =
-  useState(null);
+const [newMealImage, setNewMealImage] = useState(null);
 
 const [allSides, setAllSides] = useState([]);
 const [allSalads, setAllSalads] = useState([]);
@@ -572,7 +570,7 @@ let imageUrl = "";
 
 if (
   (
-    newMealType !== "Deserts" &&
+    primaryMealType !== "Deserts" &&
     newMealSelectedTags.length === 0
   ) ||
   !newMealImage
@@ -587,7 +585,7 @@ if (newMealImage) {
   );
 }
 
-  if (!newMealName || !newMealType) {
+  if (!newMealName || newMealTypes.length === 0) {
     alert("Norādi nosaukumu un ēdienreizi");
     return;
   }
@@ -769,10 +767,16 @@ resetMealForm();
 }
 
 function addToMealPlan(meal) {
+
+  const type =
+    meal.selectedMealType;
+
   setMealPlan((current) => {
-    const alreadyExists = current[meal.type].some(
-      (m) => m.name === meal.name
-    );
+
+    const alreadyExists =
+      current[type].some(
+        (m) => m.name === meal.name
+      );
 
     if (alreadyExists) {
       return current;
@@ -780,7 +784,10 @@ function addToMealPlan(meal) {
 
     return {
       ...current,
-      [meal.type]: [...current[meal.type], meal],
+      [type]: [
+        ...current[type],
+        meal
+      ],
     };
   });
 }
@@ -1859,7 +1866,7 @@ if (card.value === "addSalad") {
   ))}
 </div>
 
-{newMealType && <DoubleLine />}
+{newMealTypes.length > 0 && <DoubleLine />}
 
 {showSidesPopup && (
   <div
@@ -2285,7 +2292,7 @@ if (card.value === "addSalad") {
     marginBottom: "12px",
   }}
 >
-  {newMealType !== "Deserts" &&
+  {primaryMealType !== "Deserts" &&
   newMealSelectedTags.length === 0 && (
     <div>
       🏷️ Nav izvēlēts neviens filtrs
@@ -2297,7 +2304,7 @@ if (card.value === "addSalad") {
   )}
 </div>
 
-{newMealType !== "Deserts" &&
+{primaryMealType !== "Deserts" &&
 newMealSelectedTags.length === 0 && (
       <button
   onClick={() =>
@@ -2356,7 +2363,7 @@ newMealSelectedTags.length === 0 && (
   </div>
 )}
 
-{newMealType && (
+{newMealTypes.length > 0 && (
 <textarea
   placeholder="Ēdiena nosaukums"
   value={newMealName}
@@ -2384,12 +2391,12 @@ newMealSelectedTags.length === 0 && (
 />
 )}
 
-{newMealType && (
-  newMealType !== "Deserts"
+{newMealTypes && (
+  primaryMealType !== "Deserts"
 ) && <DoubleLine />}
 
-{newMealType &&
-  filterGroups[newMealType]?.length > 0 && (
+{primaryMealType &&
+  filterGroups[primaryMealType]?.length > 0 && (
 
 <div
   style={{
@@ -2398,7 +2405,7 @@ newMealSelectedTags.length === 0 && (
     gap: "4px",
   }}
 >
-  {filterGroups[newMealType]?.map(
+  {filterGroups[primaryMealType]?.map(
     (group, index) => (
       <div
         key={index}
@@ -2453,8 +2460,8 @@ newMealSelectedTags.length === 0 && (
   )}
 
   {(
-  newMealType === "Pusdienas" ||
-  newMealType === "Vakariņas"
+  primaryMealType === "Pusdienas" ||
+  primaryMealType === "Vakariņas"
 ) && <DoubleLine />}
 
 <div
@@ -2464,8 +2471,8 @@ newMealSelectedTags.length === 0 && (
 >
 
 {(
-  newMealType === "Pusdienas" ||
-  newMealType === "Vakariņas"
+  primaryMealType === "Pusdienas" ||
+  primaryMealType === "Vakariņas"
 ) && (
 <div
   style={{
@@ -2528,19 +2535,19 @@ newMealSelectedTags.length === 0 && (
 )}
 
 {(
-  newMealType === "Pusdienas" ||
-  newMealType === "Vakariņas"
+  primaryMealType === "Pusdienas" ||
+  primaryMealType === "Vakariņas"
 ) && <DoubleLine />}
 
-{newMealType === "Brokastis" && (
+{primaryMealType === "Brokastis" && (
   <DoubleLine />
 )}
 
-{newMealType === "Deserts" && (
+{primaryMealType === "Deserts" && (
   <DoubleLine />
 )}
 
-{newMealType && (
+{primaryMealType && (
   <div
     style={{
       display: "flex",
@@ -2601,7 +2608,7 @@ newMealSelectedTags.length === 0 && (
   />
 )}
 
-{newMealType &&
+{primaryMealType &&
  newMealName.trim() && (
   <button
     onClick={
@@ -2633,9 +2640,13 @@ newMealSelectedTags.length === 0 && (
 }
 
 function isInMealPlan(meal) {
-  return mealPlan[meal.type]?.some(
-    (m) => m.name === meal.name
-  );
+
+  return Object.values(mealPlan)
+    .flat()
+    .some(
+      (m) => m.name === meal.name
+    );
+
 }
 
 if (pendingInvites.length > 0 &&
@@ -2856,7 +2867,7 @@ onTouchEnd={() => {
 onClick={() => {
   if (isInMealPlan(meal)) {
     removeFromMealPlan(
-      meal.type,
+      mealType,
       meal.name
     );
   } else if (
@@ -2865,7 +2876,10 @@ onClick={() => {
   ) {
     setSelectedMeal(meal);
   } else {
-    addToMealPlan(meal);
+    addToMealPlan({
+      ...meal,
+      selectedMealType: mealType
+    });
   }
 }}
       style={{
@@ -3092,9 +3106,8 @@ style={{
 onClick={() => {
   addToMealPlan({
     ...selectedMeal,
-
+    selectedMealType: mealType,
     side: selectedSide,
-
     salad: selectedSalad,
   });
 
@@ -3251,8 +3264,8 @@ onClick={() => {
 
 <DoubleLine />
 
-{newMealType &&
-  filterGroups[newMealType]?.length > 0 && (
+{primaryMealType &&
+  filterGroups[primaryMealType]?.length > 0 && (
 
 <div
   style={{
@@ -3261,7 +3274,7 @@ onClick={() => {
     gap: "4px",
   }}
 >
-  {filterGroups[newMealType]?.map(
+  {filterGroups[primaryMealType]?.map(
     (group, index) => (
       <div
         key={index}
@@ -3318,8 +3331,8 @@ onClick={() => {
   <DoubleLine />
 
 {(
-  newMealType === "Pusdienas" ||
-  newMealType === "Vakariņas"
+  primaryMealType === "Pusdienas" ||
+  primaryMealType === "Vakariņas"
 ) && (
   <div
     style={{
