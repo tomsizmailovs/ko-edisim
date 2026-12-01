@@ -2460,10 +2460,14 @@ newMealSelectedTags.length === 0 && (
 />
 )}
 
+<DoubleLine />
+
 {newMealTypes.map(
-  (mealType) => (
+  (mealType, mealTypeIndex) => (
 
     <div key={mealType}>
+
+      {mealTypeIndex > 0 && <DoubleLine />}
 
       <h3
         style={{
@@ -3353,9 +3357,11 @@ onClick={() => {
 </div>
 
 {newMealTypes.map(
-  (mealType) => (
+  (mealType, mealTypeIndex) => (
 
     <div key={mealType}>
+
+      {mealTypeIndex > 0 && <DoubleLine />}
 
       <h3
         style={{
