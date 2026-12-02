@@ -2493,7 +2493,9 @@ newMealSelectedTags.length === 0 && (
 />
 )}
 
-{newMealTypes.length > 0 && <DoubleLine />}
+{newMealTypes.some(
+  (type) => filterGroups[type]?.length > 0
+) && <DoubleLine />}
 
 {newMealTypes.
 filter(
