@@ -101,6 +101,9 @@ export default function App() {
   const [pendingInvites, setPendingInvites] = useState([]);
   const [sentInvites, setSentInvites] =  useState([]);
   const [loadingSession, setLoadingSession] = useState(true);
+  const hasLunchDinner =
+  newMealTypes.includes("Pusdienas") ||
+  newMealTypes.includes("Vakariņas");
 
 function TopNavigation() {
   return (
@@ -2586,8 +2589,7 @@ newMealSelectedTags.length === 0 && (
 >
 
 {(
-  primaryMealType === "Pusdienas" ||
-  primaryMealType === "Vakariņas"
+  hasLunchDinner
 ) && (
 <div
   style={{
@@ -3460,8 +3462,7 @@ onClick={() => {
 {newMealTypes.length > 0 && <DoubleLine />}
 
 {(
-  primaryMealType === "Pusdienas" ||
-  primaryMealType === "Vakariņas"
+  hasLunchDinner
 ) && (
   <div
     style={{
