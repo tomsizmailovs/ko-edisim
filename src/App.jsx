@@ -2657,7 +2657,7 @@ newMealSelectedTags.length === 0 && (
 </div>
 )}
 
-{newMealTypes.length > 0 && <DoubleLine />}
+{hasLunchDinner && <DoubleLine />}
 
 {primaryMealType && (
   <div
@@ -3528,7 +3528,6 @@ onClick={() => {
   </button>
   </div>
 )}
-
 
 <div
   style={{
