@@ -101,9 +101,6 @@ export default function App() {
   const [pendingInvites, setPendingInvites] = useState([]);
   const [sentInvites, setSentInvites] =  useState([]);
   const [loadingSession, setLoadingSession] = useState(true);
-  const hasLunchDinner =
-  newMealTypes.includes("Pusdienas") ||
-  newMealTypes.includes("Vakariņas");
 
 function TopNavigation() {
   return (
@@ -302,6 +299,9 @@ const [showSaveWarning, setShowSaveWarning]  = useState(false);
   
 const [newMealTypes, setNewMealTypes] = useState([]);
 const primaryMealType =  newMealTypes[0] || "";
+  const hasLunchDinner =
+  newMealTypes.includes("Pusdienas") ||
+  newMealTypes.includes("Vakariņas");
 
 const [newMealImage, setNewMealImage] = useState(null);
 
@@ -1130,6 +1130,12 @@ useEffect(() => {
 
     setSession(session);
 
+    if (!session) {
+  setLoadingDatabase(false);
+  setLoadingSession(false);
+  return;
+}
+
     if (session) {
     await checkInvites(session);
     }
@@ -1420,7 +1426,7 @@ async function startEditMeal(meal) {
 
 if (
   loadingSession ||
-  loadingDatabase
+  (session && loadingDatabase)
 ) {
   return (
     <div
