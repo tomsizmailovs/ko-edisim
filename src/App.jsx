@@ -2495,7 +2495,12 @@ newMealSelectedTags.length === 0 && (
 
 {newMealTypes.length > 0 && <DoubleLine />}
 
-{newMealTypes.map(
+{newMealTypes.
+filter(
+  (mealType) => 
+    filterGroups[mealType]?.length > 0
+)
+.map(
   (mealType, mealTypeIndex) => (
 
     <div key={mealType}>
@@ -3374,7 +3379,12 @@ onClick={() => {
 ))}
 </div>
 
-{newMealTypes.map(
+{newMealTypes
+.filter(
+  (mealType) =>
+    filterGroups[mealType]?.length > 0
+)
+.map(
   (mealType, mealTypeIndex) => (
 
     <div key={mealType}>
