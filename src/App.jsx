@@ -100,6 +100,7 @@ export default function App() {
   const [loadingDatabase, setLoadingDatabase] = useState(true);
   const [pendingInvites, setPendingInvites] = useState([]);
   const [sentInvites, setSentInvites] =  useState([]);
+  const [loadingSession, setLoadingSession] = useState(true);
 
 function TopNavigation() {
   return (
@@ -1134,6 +1135,9 @@ useEffect(() => {
       loadUserDatabases(
         session.user.id);
     }
+
+setLoadingSession(false);
+
   };
 
   getSession();
@@ -1154,7 +1158,9 @@ useEffect(() => {
       );
 
     }
+    setLoadingSession(false);
   }
+  
 );
 
   return () => {
@@ -1407,6 +1413,24 @@ async function startEditMeal(meal) {
   );
 
   setShowEditPopup(true);
+}
+
+if (
+  loadingSession ||
+  loadingDatabase
+) {
+  return (
+    <div
+      style={{
+        maxWidth: "380px",
+        margin: "0 auto",
+        padding: "20px",
+        textAlign: "center",
+      }}
+    >
+      Ielādē...
+    </div>
+  );
 }
 
 if (!session) {
@@ -2626,16 +2650,6 @@ newMealSelectedTags.length === 0 && (
 )}
 
 {newMealTypes.length > 0 && <DoubleLine />}
-
-{newMealTypes.length > 0 &&
- primaryMealType === "Brokastis" && (
-  <DoubleLine />
-)}
-
-{newMealTypes.length > 0 &&
- primaryMealType === "Deserts" && (
-  <DoubleLine />
-)}
 
 {primaryMealType && (
   <div
