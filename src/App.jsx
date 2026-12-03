@@ -215,13 +215,64 @@ async function loadSentInvites() {
       .eq(
         "database_id",
         databaseId
+      )
+      .eq(
+        "invited_by",
+        session.user.id
       );
 
   setSentInvites(data || []);
-
 }
 
 async function shareDatabase(email) {
+
+  const { data: existingInvite } =
+    await supabase
+      .from("database_invites")
+      .select("*")
+      .eq("database_id", databaseId)
+      .eq("invited_email", email)
+      .maybeSingle();
+
+  if (existingInvite) {
+
+    if (existingInvite.status === "accepted") {
+      alert(
+        "Lietotājam jau ir piekļuve datubāzei"
+      );
+      return;
+    }
+
+    if (existingInvite.status === "pending") {
+      alert(
+        "Šim lietotājam jau ir nosūtīts uzaicinājums"
+      );
+      return;
+    }
+
+    if (existingInvite.status === "declined") {
+
+      const { error } =
+        await supabase
+          .from("database_invites")
+          .update({
+            status: "pending",
+            invited_by: session.user.id,
+            sender_email: session.user.email,
+          })
+          .eq("id", existingInvite.id);
+
+      if (error) {
+        alert("Kļūda");
+        return;
+      }
+
+      alert("Ielūgums nosūtīts atkārtoti");
+
+      await loadSentInvites();
+      return;
+    }
+  }
 
   const { error } =
     await supabase
@@ -232,7 +283,8 @@ async function shareDatabase(email) {
           invited_email: email,
           invited_by: session.user.id,
           sender_email: session.user.email,
-        }
+          status: "pending",
+        },
       ]);
 
   if (error) {
@@ -241,6 +293,7 @@ async function shareDatabase(email) {
   }
 
   alert("Ielūgums nosūtīts");
+
   await loadSentInvites();
 }
 
