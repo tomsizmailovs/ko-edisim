@@ -2768,8 +2768,7 @@ function isInMealPlan(meal) {
 
 }
 
-if (pendingInvites.length > 0 &&
-  !hasDatabase
+if (pendingInvites.length > 0
 ) {
   return (
     <div
