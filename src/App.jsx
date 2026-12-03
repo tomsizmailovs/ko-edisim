@@ -1544,6 +1544,9 @@ if (pendingInvites.length > 0
         maxWidth: "380px",
         margin: "0 auto",
         padding: "20px",
+        border: "2px solid #000",
+        borderRadius: "16px",
+        backgroundColor: "#fff",
       }}
     >
       <h2>📨 Uzaicinājums</h2>
@@ -1560,25 +1563,54 @@ style={{
 {pendingInvites[0].sender_email}
 </p>
 
-      <button
-        onClick={() =>
-          acceptInvite(
-            pendingInvites[0]
-          )
-        }
-      >
-        ✅ Pieņemt
-      </button>
+<div
+  style={{
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: "10px",
+    marginTop: "20px",
+  }}
+>
+  <button
+    onClick={() =>
+      acceptInvite(
+        pendingInvites[0]
+      )
+    }
+    style={{
+      padding: "14px",
+      borderRadius: "12px",
+      border: "3px solid #0D4715",
+      backgroundColor: "#4CAF50",
+      color: "white",
+      fontWeight: "bold",
+      fontSize: "16px",
+      cursor: "pointer",
+    }}
+  >
+    ✅ Pieņemt
+  </button>
 
-      <button
-        onClick={() =>
-          declineInvite(
-            pendingInvites[0]
-          )
-        }
-      >
-        ❌ Atteikt
-      </button>
+  <button
+    onClick={() =>
+      declineInvite(
+        pendingInvites[0]
+      )
+    }
+    style={{
+      padding: "14px",
+      borderRadius: "12px",
+      border: "3px solid #7F0000",
+      backgroundColor: "#EF5350",
+      color: "white",
+      fontWeight: "bold",
+      fontSize: "16px",
+      cursor: "pointer",
+    }}
+  >
+    ❌ Atteikt
+  </button>
+</div>
     </div>
   );
 }
@@ -1869,7 +1901,7 @@ if (currentPage === "settings") {
 >
 
   <p>
-    <b>Lietotājs:</b>
+    <b>Lietotājs</b>
   </p>
 
   <p>
@@ -1879,7 +1911,7 @@ if (currentPage === "settings") {
   <hr />
 
   <p>
-    <b>Aktīvā datubāze:</b>
+    <b>Aktīvā datubāze</b>
   </p>
 
   <p>
@@ -1888,45 +1920,41 @@ if (currentPage === "settings") {
 
   <hr />
 
-<p>
-  <b>Nosūtītie uzaicinājumi:</b>
-</p>
+{sentInvites.length > 0 && (
+  <>
+    <hr />
 
-{sentInvites.length === 0 ? (
-  <p>Nav nosūtītu uzaicinājumu</p>
-) : (
-  sentInvites
-  .filter((invite) => invite.status !== "declined")
-  .map((invite) => (
-    <div
-      key={invite.id}
-      style={{
-        padding: "6px 0",
-        borderBottom:
-          "1px solid #ddd",
-      }}
-    >
-      <div>
-        {invite.invited_email}
-      </div>
+    <p>
+      <b>Uzaicinātie</b>
+    </p>
 
+    {sentInvites.map((invite) => (
       <div
+        key={invite.id}
         style={{
-          fontSize: "13px",
-          color: "#666",
+          padding: "6px 0",
+          borderBottom: "1px solid #ddd",
         }}
       >
-        {invite.status === "pending" &&
-          "⏳ Gaida atbildi"}
+        <div>
+          {invite.invited_email}
+        </div>
 
-        {invite.status === "accepted" &&
-          "✅ Pieņemts"}
+        <div
+          style={{
+            fontSize: "13px",
+            color: "#666",
+          }}
+        >
+          {invite.status === "pending" &&
+            "⏳ Gaida atbildi"}
 
-        {invite.status === "declined" &&
-          "❌ Atteikts"}
+          {invite.status === "accepted" &&
+            "✅ Pieņemts"}
+        </div>
       </div>
-    </div>
-  ))
+    ))}
+  </>
 )}
 
   <hr />
