@@ -267,7 +267,7 @@ async function shareDatabase(email) {
         return;
       }
 
-      alert("Ielūgums nosūtīts atkārtoti");
+      alert("Uzaicinājums nosūtīts atkārtoti");
 
       await loadSentInvites();
       return;
@@ -292,7 +292,7 @@ async function shareDatabase(email) {
     return;
   }
 
-  alert("Ielūgums nosūtīts");
+  alert("Uzaicinājums nosūtīts");
 
   await loadSentInvites();
 }
@@ -1546,10 +1546,10 @@ if (pendingInvites.length > 0
         padding: "20px",
       }}
     >
-      <h2>📨 Ielūgums</h2>
+      <h2>📨 Uzaicinājums</h2>
 
       <p>
-        Esat saņēmis uzaicinājumu no:
+        Saņemts uzaicinājums no
       </p>
 
       <p
@@ -1974,7 +1974,7 @@ onClick={async () => {
     fontSize: "18px",
   }}
 >
-  👥 Kopīgot
+  👥 Uzaicināt
 </button>
 
 <button
