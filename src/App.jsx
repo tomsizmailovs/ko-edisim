@@ -1536,6 +1536,53 @@ if (!session) {
   );
 }
 
+if (pendingInvites.length > 0
+) {
+  return (
+    <div
+      style={{
+        maxWidth: "380px",
+        margin: "0 auto",
+        padding: "20px",
+      }}
+    >
+      <h2>📨 Ielūgums</h2>
+
+      <p>
+        Esat saņēmis uzaicinājumu no:
+      </p>
+
+      <p
+style={{
+  fontWeight: "bold"
+}}
+>
+{pendingInvites[0].sender_email}
+</p>
+
+      <button
+        onClick={() =>
+          acceptInvite(
+            pendingInvites[0]
+          )
+        }
+      >
+        ✅ Pieņemt
+      </button>
+
+      <button
+        onClick={() =>
+          declineInvite(
+            pendingInvites[0]
+          )
+        }
+      >
+        ❌ Atteikt
+      </button>
+    </div>
+  );
+}
+
 if (
   session &&
   !loadingDatabase &&
@@ -1600,6 +1647,24 @@ if (
       >
         ➕ Veidot jaunu datubāzi
       </button>
+
+      <button
+  onClick={signOut}
+  style={{
+    width: "100%",
+    padding: "14px",
+    marginTop: "12px",
+    borderRadius: "12px",
+    border: "2px solid #000",
+    backgroundColor: "#fff",
+    fontWeight: "bold",
+    color: "#000",
+    fontSize: "18px",
+    cursor: "pointer",
+  }}
+>
+  🚪 Iziet
+</button>
 
     </div>
       {showCreateDbPopup && (
@@ -2819,53 +2884,6 @@ function isInMealPlan(meal) {
       (m) => m.name === meal.name
     );
 
-}
-
-if (pendingInvites.length > 0
-) {
-  return (
-    <div
-      style={{
-        maxWidth: "380px",
-        margin: "0 auto",
-        padding: "20px",
-      }}
-    >
-      <h2>📨 Ielūgums</h2>
-
-      <p>
-        Esat saņēmis uzaicinājumu no:
-      </p>
-
-      <p
-style={{
-  fontWeight: "bold"
-}}
->
-{pendingInvites[0].sender_email}
-</p>
-
-      <button
-        onClick={() =>
-          acceptInvite(
-            pendingInvites[0]
-          )
-        }
-      >
-        ✅ Pieņemt
-      </button>
-
-      <button
-        onClick={() =>
-          declineInvite(
-            pendingInvites[0]
-          )
-        }
-      >
-        ❌ Atteikt
-      </button>
-    </div>
-  );
 }
 
   return (
