@@ -3068,6 +3068,8 @@ onClick={() => {
 
 )}
 
+{mealType && <DoubleLine />}
+
 {mealType &&
 filterGroups[mealType]?.length > 0 && (
   <>
