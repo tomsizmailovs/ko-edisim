@@ -3056,7 +3056,7 @@ onClick={() => {
     style={{
       width: "100%",
       padding: "12px",
-      marginBottom: "2px",
+      marginBottom: "0px",
       borderRadius: "12px",
       border: "2px solid #000",
       boxSizing: "border-box",
