@@ -1927,6 +1927,11 @@ if (currentPage === "mealPlans") {
 }
 
 if (currentPage === "settings") {
+
+  const visibleInvites = sentInvites.filter(
+    invite => invite.status !== "declined"
+  );
+
   return (
     <div
       style={{
@@ -1968,7 +1973,7 @@ if (currentPage === "settings") {
     {databaseName}
   </p>
 
-{sentInvites.length > 0 && (
+{visibleInvites.length > 0 && (
   <>
     <hr style={settingsDividerStyle} />
 
@@ -1976,9 +1981,7 @@ if (currentPage === "settings") {
       <b>Uzaicinātie</b>
     </p>
 
-   {sentInvites.filter(
-    invite => invite.status !== "declined"
-  ).length > 0 && map((invite) => (
+{visibleInvites.map((invite) => (
       <div
         key={invite.id}
         style={{
