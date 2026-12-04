@@ -86,32 +86,32 @@ const settingsDividerStyle = {
 export default function App() {
   const galleryInputRef = useRef(null);
   const longPressRef = useRef(null);
-  const [mealType, setMealType] = useState("");
+  const [mealType, setMealType] = useState([]);
   const [selectedTags, setSelectedTags] = useState([]);
   const [meals,setMeals] = useState([]);
   const [selectedMeal, setSelectedMeal] = useState(null);
-  const [selectedSide, setSelectedSide] = useState("");
-  const [selectedSalad, setSelectedSalad] = useState("");
+  const [selectedSide, setSelectedSide] = useState([]);
+  const [selectedSalad, setSelectedSalad] = useState([]);
   const [currentPage, setCurrentPage] = useState("mealPlans");
-  const [newMealName, setNewMealName] = useState("");
+  const [newMealName, setNewMealName] = useState([]);
   const [editingMeal, setEditingMeal] = useState(null);
   const [showEditPopup, setShowEditPopup] = useState(false);
   const [savedMealPlans, setSavedMealPlans] = useState([]);
   const [session, setSession] = useState(null);
   const [hasDatabase, setHasDatabase] = useState(false);
   const [databaseId, setDatabaseId] = useState(null);
-  const [databaseName, setDatabaseName] = useState("");
+  const [databaseName, setDatabaseName] = useState([]);
   const [showCreateDbPopup,  setShowCreateDbPopup] = useState(false);
-  const [newDatabaseName,  setNewDatabaseName] = useState("");
+  const [newDatabaseName,  setNewDatabaseName] = useState([]);
   const [loadingDatabase, setLoadingDatabase] = useState(true);
   const [pendingInvites, setPendingInvites] = useState([]);
   const [sentInvites, setSentInvites] =  useState([]);
   const [loadingSession, setLoadingSession] = useState(true);
-  const [searchText, setSearchText] = useState("");
+  const [searchText, setSearchText] = useState([]);
 
 function TopNavigation() {
   return (
-    <>
+    
       <div
         style={{
           display: "flex",
@@ -163,12 +163,11 @@ function TopNavigation() {
           </button>
         ))}
       </div>
-    </>
   );
 }
 
 const pageTitleStyle = {
-  marginTop: "0",
+  marginTop: 0,
   marginBottom: "16px",
   textAlign: "center",
   fontSize: "28px",
@@ -214,6 +213,8 @@ async function declineInvite(invite) {
 }
 
 async function loadSentInvites() {
+
+if (!session || !databaseId) return;
 
   const { data } =
     await supabase
@@ -1783,7 +1784,7 @@ if (
         e.stopPropagation()
       }
       style={{
-        background: "white",
+        background: "#fff",
         padding: "16px",
         borderRadius: "16px",
         width: "90%",
@@ -1794,7 +1795,7 @@ if (
 <h3
   style={{
     color: "#000",
-    marginTop: "0",
+    marginTop: 0,
     marginBottom: "12px",
     textAlign: "center",
   }}
@@ -2167,7 +2168,7 @@ if (card.value === "addSalad") {
             : "#f5f5f5",
         color:
           newMealTypes.includes(card.value)
-            ? "white"
+            ? "#fff"
             : "black",
         cursor: "pointer",
       }}
@@ -2200,7 +2201,7 @@ if (card.value === "addSalad") {
         e.stopPropagation()
       }
       style={{
-        backgroundColor: "white",
+        backgroundColor: "#fff",
         width: "90%",
         maxWidth: "320px",
         padding: "16px",
@@ -2226,7 +2227,7 @@ if (card.value === "addSalad") {
     borderRadius: "12px",
     border: "none",
     backgroundColor: "#4CAF50",
-    color: "white",
+    color: "#fff",
     fontWeight: "bold",
     cursor: "pointer",
   }}
@@ -2309,7 +2310,7 @@ if (card.value === "addSalad") {
         e.stopPropagation()
       }
       style={{
-        backgroundColor: "white",
+        backgroundColor: "#fff",
         padding: "16px",
         borderRadius: "16px",
         width: "280px",
@@ -2389,7 +2390,7 @@ if (card.value === "addSalad") {
         e.stopPropagation()
       }
       style={{
-        backgroundColor: "white",
+        backgroundColor: "#fff",
         width: "90%",
         maxWidth: "320px",
         padding: "16px",
@@ -2415,7 +2416,7 @@ if (card.value === "addSalad") {
           borderRadius: "12px",
           border: "none",
           backgroundColor: "#4CAF50",
-          color: "white",
+          color: "#fff",
           fontWeight: "bold",
           cursor: "pointer",
         }}
@@ -2501,7 +2502,7 @@ if (card.value === "addSalad") {
         e.stopPropagation()
       }
       style={{
-        backgroundColor: "white",
+        backgroundColor: "#fff",
         padding: "16px",
         borderRadius: "16px",
         width: "280px",
@@ -2578,7 +2579,7 @@ if (card.value === "addSalad") {
         e.stopPropagation()
       }
       style={{
-        backgroundColor: "white",
+        backgroundColor: "#fff",
         width: "90%",
         maxWidth: "320px",
         padding: "16px",
@@ -2721,7 +2722,7 @@ filter(
       <h3
         style={{
           textAlign: "center",
-          marginTop: "0",
+          marginTop: 0,
           marginBottom: "8px",
           color: "#fff",
         }}
@@ -2779,7 +2780,7 @@ filter(
                         : "#f5f5f5",
                     color:
                       newMealSelectedTags.includes(tag)
-                        ? "white"
+                        ? "#fff"
                         : "black",
                     fontWeight: "bold",
                     cursor: "pointer",
@@ -2818,7 +2819,7 @@ filter(
     display: "grid",
     gridTemplateColumns: "1fr 1fr",
     gap: "8px",
-    marginTop: "0",
+    marginTop: 0,
   }}
 >
 
@@ -2880,7 +2881,7 @@ filter(
     style={{
       display: "flex",
       justifyContent: "center",
-      marginTop: "0",
+      marginTop: 0,
     }}
   >
 
@@ -2950,7 +2951,7 @@ filter(
       marginTop: "16px",
       borderRadius: "16px",
       backgroundColor: "#4CAF50",
-      color: "white",
+      color: "#fff",
       border: "2px solid #1B5E20",
       fontWeight: "bold",
       fontSize: "18px",
@@ -3033,7 +3034,7 @@ onClick={() => {
       : "#f5f5f5",
   color:
     mealType === type.value
-      ? "white"
+      ? "#fff"
       : "black",
   cursor: "pointer",
 }}
@@ -3058,7 +3059,7 @@ onClick={() => {
     style={{
       width: "100%",
       padding: "12px",
-      marginBottom: "0px",
+      marginBottom: 0,
       borderRadius: "12px",
       border: "2px solid #000",
       boxSizing: "border-box",
@@ -3080,7 +3081,7 @@ style={{
   backgroundColor: "transparent",
   padding: "0",
   borderRadius: "16px",
-  marginBottom: "0",
+  marginBottom: 0,
   border: "none",
   display: "flex",
   flexDirection: "column",
@@ -3104,7 +3105,7 @@ style={{
     : "1fr",
         gap: "8px",
         width: "100%",
-        marginBottom: "0px",
+        marginBottom: 0,
       }}
     >
       {group.map((tag) => (
@@ -3127,7 +3128,7 @@ style={{
                 : "#f5f5f5",
             color:
               selectedTags.includes(tag)
-                ? "white"
+                ? "#fff"
                 : "black",
           }}
         >
@@ -3217,7 +3218,7 @@ onClick={() => {
           height: "160px",
           objectFit: "cover",
           borderRadius: "8px",
-          marginBottom: "0px",
+          marginBottom: 0,
         }}
         />
       )}
@@ -3259,7 +3260,7 @@ onClick={() => {
     <div
       onClick={(e) => e.stopPropagation()}
       style={{
-        backgroundColor: "white",
+        backgroundColor: "#fff",
         padding: "12px",
         borderRadius: "16px",
         width: "90%",
@@ -3429,7 +3430,7 @@ style={{
     border: "none",
     borderRadius: "12px",
     backgroundColor: "#4CAF50",
-    color: "white",
+    color: "#fff",
     fontWeight: "bold",
     fontSize: "16px",
     cursor: "pointer",
@@ -3464,7 +3465,7 @@ onClick={() => {
         e.stopPropagation()
       }
       style={{
-        backgroundColor: "white",
+        backgroundColor: "#fff",
         width: "100%",
         maxWidth: "360px",
         maxHeight: "75vh",
@@ -3558,7 +3559,7 @@ onClick={() => {
 
       color:
         newMealTypes.includes(type.value)
-          ? "white"
+          ? "#fff"
           : "black",
       fontWeight: "bold",
       fontSize: "15px",
@@ -3584,7 +3585,7 @@ onClick={() => {
       <h3
         style={{
           textAlign: "center",
-          marginTop: "0",
+          marginTop: 0,
           marginBottom: "8px",
           color: "#000",
         }}
@@ -3642,7 +3643,7 @@ onClick={() => {
                         : "#f5f5f5",
                     color:
                       newMealSelectedTags.includes(tag)
-                        ? "white"
+                        ? "#fff"
                         : "black",
                     fontWeight: "bold",
                     cursor: "pointer",
@@ -3814,7 +3815,7 @@ onClick={() => {
     border: "2px solid #1B5E20",
     backgroundColor:
       "#4CAF50",
-    color: "white",
+    color: "#fff",
     fontWeight: "bold",
     fontSize: "18px",
     cursor: "pointer",
@@ -3849,7 +3850,7 @@ onClick={() => {
 <h3
       style={{
         textAlign: "center",
-        marginTop: "0px",
+        marginTop: 0,
         marginBottom: "12px",
         color: "#000",
         fontSize: "20px",
@@ -3867,7 +3868,7 @@ onClick={() => {
     borderRadius: "12px",
     border: "2px solid #1B5E20",
     backgroundColor: "#4CAF50",
-    color: "white",
+    color: "#fff",
     fontWeight: "bold",
   }}
 >
@@ -3889,7 +3890,7 @@ onClick={() => {
 <h4
   style={{
     textAlign: "center",
-    marginTop: "0px",
+    marginTop: 0,
     marginBottom: "8px",
     color: "#000",
   }}
@@ -3975,7 +3976,7 @@ onClick={() => {
     padding: "16px",
     borderRadius: "16px",
     border: "1px solid #E0E0E0",
-    marginTop: "0",
+    marginTop: 0,
   }}
 >
   <h3
