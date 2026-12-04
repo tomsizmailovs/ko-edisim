@@ -77,6 +77,12 @@ const filterGroups = {
   ],
 };
 
+const settingsDividerStyle = {
+  border: "none",
+  borderTop: "1px solid #000",
+  margin: "12px 0",
+};
+
 export default function App() {
   const galleryInputRef = useRef(null);
   const longPressRef = useRef(null);
@@ -1908,7 +1914,7 @@ if (currentPage === "settings") {
     {session.user.email}
   </p>
 
-  <hr />
+  <hr style={settingsDividerStyle} />
 
   <p>
     <b>Aktīvā datubāze</b>
@@ -1918,11 +1924,9 @@ if (currentPage === "settings") {
     {databaseName}
   </p>
 
-  <hr />
-
 {sentInvites.length > 0 && (
   <>
-    <hr />
+    <hr style={settingsDividerStyle} />
 
     <p>
       <b>Uzaicinātie</b>
@@ -1957,7 +1961,7 @@ if (currentPage === "settings") {
   </>
 )}
 
-  <hr />
+<hr style={settingsDividerStyle} />
 
 <button
   onClick={removeDatabase}
