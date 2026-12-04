@@ -107,6 +107,7 @@ export default function App() {
   const [pendingInvites, setPendingInvites] = useState([]);
   const [sentInvites, setSentInvites] =  useState([]);
   const [loadingSession, setLoadingSession] = useState(true);
+  const [searchText, setSearchText] = useState("");
 
 function TopNavigation() {
   return (
@@ -1246,12 +1247,22 @@ useEffect(() => {
 }, [databaseId]);
 
 const filteredMeals = meals.filter((meal) => {
-  if (!meal.types.includes(mealType))
-    return false;
 
-  return selectedTags.every((tag) =>
-    meal.tags.includes(tag)
-  );
+ if (!meal.types.includes(mealType))
+   return false;
+
+ const tagMatch = selectedTags.every((tag) =>
+   meal.tags.includes(tag)
+ );
+
+ const searchMatch =
+   meal.name
+     .toLowerCase()
+     .includes(
+       searchText.toLowerCase()
+     );
+
+ return tagMatch && searchMatch;
 });
 
 async function attachTomDatabase() {
@@ -3003,6 +3014,7 @@ onClick={() => {
   }
 
   setSelectedTags([]);
+  setSearchText("");
 }}
         style={{
   padding: "12px",
@@ -3031,6 +3043,30 @@ onClick={() => {
 </div>
 
 {mealType && <DoubleLine />}
+
+{mealType && (
+
+  <input
+    type="text"
+    placeholder="🔍 Meklēt ēdienu..."
+    value={searchText}
+    onChange={(e) =>
+      setSearchText(e.target.value)
+    }
+    style={{
+      width: "100%",
+      padding: "12px",
+      marginBottom: "10px",
+      borderRadius: "12px",
+      border: "2px solid #000",
+      boxSizing: "border-box",
+      fontSize: "16px",
+      color: "#000",
+      backgroundColor: "#fff",
+    }}
+  />
+
+)}
 
 {mealType &&
 filterGroups[mealType]?.length > 0 && (
