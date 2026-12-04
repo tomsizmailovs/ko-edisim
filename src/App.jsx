@@ -1377,6 +1377,20 @@ async function deleteSide(sideName) {
 
 async function removeDatabase() {
 
+await supabase
+  .from("database_invites")
+  .update({
+    status: "declined"
+  })
+  .eq(
+    "invited_email",
+    session.user.email
+  )
+  .eq(
+    "database_id",
+    databaseId
+  );
+
   await supabase
     .from("user_databases")
     .delete()
@@ -1937,7 +1951,6 @@ if (currentPage === "settings") {
         key={invite.id}
         style={{
           padding: "6px 0",
-          borderBottom: "1px solid #ddd",
         }}
       >
         <div>
