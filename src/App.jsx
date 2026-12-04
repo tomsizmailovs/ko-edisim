@@ -1556,31 +1556,60 @@ if (!session) {
   );
 }
 
-if (pendingInvites.length > 0
-) {
+if (pendingInvites.length > 0) {
+
   return (
+
     <div
       style={{
-        maxWidth: "380px",
-        margin: "0 auto",
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
         padding: "20px",
-        border: "2px solid #000",
-        borderRadius: "16px",
-        backgroundColor: "#fff",
+        boxSizing: "border-box",
       }}
     >
-      <h2>📨 Uzaicinājums</h2>
+      <div
+        style={{
+          width: "100%",
+          maxWidth: "380px",
+          padding: "20px",
+          border: "2px solid #000",
+          borderRadius: "16px",
+          backgroundColor: "#fff",
+          color: "#000",
+        }}    
+      >
 
-      <p>
-        Saņemts uzaicinājums no
-      </p>
-
-      <p
-style={{
-  fontWeight: "bold"
-}}
+<h2
+  style={{
+    color: "#000",
+    textAlign: "center",
+    marginTop: 0,
+  }}
 >
-{pendingInvites[0].sender_email}
+  📨 Uzaicinājums
+</h2>
+
+<p
+  style={{
+    color: "#000",
+    textAlign: "center",
+    marginBottom: "8px",
+  }}
+>
+  Saņemts uzaicinājums no
+</p>
+
+<p
+  style={{
+    fontWeight: "bold",
+    color: "#000",
+    textAlign: "center",
+  }}
+>
+  {pendingInvites[0].sender_email}
 </p>
 
 <div
@@ -1602,7 +1631,7 @@ style={{
       borderRadius: "12px",
       border: "3px solid #0D4715",
       backgroundColor: "#4CAF50",
-      color: "white",
+      color: "#000",
       fontWeight: "bold",
       fontSize: "16px",
       cursor: "pointer",
@@ -1622,7 +1651,7 @@ style={{
       borderRadius: "12px",
       border: "3px solid #7F0000",
       backgroundColor: "#EF5350",
-      color: "white",
+      color: "#000",
       fontWeight: "bold",
       fontSize: "16px",
       cursor: "pointer",
@@ -1631,6 +1660,7 @@ style={{
     ❌ Atteikt
   </button>
 </div>
+    </div>
     </div>
   );
 }
