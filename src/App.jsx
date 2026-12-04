@@ -1961,8 +1961,6 @@ if (currentPage === "settings") {
   </>
 )}
 
-<hr style={settingsDividerStyle} />
-
 <button
   onClick={removeDatabase}
   style={{
