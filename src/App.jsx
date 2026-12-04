@@ -314,8 +314,8 @@ async function signOut() {
   await supabase.auth.signOut();
 }
 
-  const DoubleLine = () => (
-    
+const DoubleLine = ({ color = "#000" }) => (
+
   <div
     style={{
       display: "flex",
@@ -323,10 +323,11 @@ async function signOut() {
       margin: "8px 0",
     }}
   >
+
     <hr
       style={{
         border: "none",
-        borderTop: "3px solid #000",
+        borderTop: `3px solid ${color}`,
         width: "100%",
         margin: 0,
       }}
@@ -335,11 +336,12 @@ async function signOut() {
     <hr
       style={{
         border: "none",
-        borderTop: "3px solid #000",
+        borderTop: `3px solid ${color}`,
         width: "100%",
         margin: "4px 0 0 0",
       }}
     />
+
   </div>
 );
 
