@@ -1976,7 +1976,9 @@ if (currentPage === "settings") {
       <b>Uzaicinātie</b>
     </p>
 
-    {sentInvites.map((invite) => (
+   {sentInvites.filter(
+    invite => invite.status !== "declined"
+  ).length > 0 && map((invite) => (
       <div
         key={invite.id}
         style={{
