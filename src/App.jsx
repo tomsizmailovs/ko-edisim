@@ -3740,6 +3740,8 @@ onClick={() => {
   </div>
 )}
 
+<DoubleLine />
+
 <div
   style={{
     display: "flex",
@@ -3791,7 +3793,7 @@ onClick={() => {
       width: "40%",
       maxWidth: "140px",
       display: "block",
-      margin: "12px auto",
+      margin: "8px auto",
       borderRadius: "12px",
     }}
   />
@@ -3819,7 +3821,7 @@ onClick={() => {
   }}
   style={{
     width: "100%",
-    marginTop: "16px",
+    marginTop: "8px",
     padding: "14px",
     borderRadius: "16px",
     border: "2px solid #1B5E20",
