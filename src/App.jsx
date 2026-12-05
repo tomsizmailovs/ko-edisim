@@ -3172,6 +3172,14 @@ onTouchEnd={() => {
   clearTimeout(longPressRef.current);
 }}
 
+onTouchMove={() => {
+  clearTimeout(longPressRef.current);
+}}
+
+onTouchCancel={() => {
+  clearTimeout(longPressRef.current);
+}}
+
 onClick={() => {
   if (isInMealPlan(meal)) {
     removeFromMealPlan(
