@@ -3761,7 +3761,9 @@ onClick={() => {
       cursor: "pointer",
     }}
   >
-    🖼️ Mainīt bildi
+    {editingMeal?.image || newMealImage
+ ? "🖼️ Mainīt bildi"
+ : "🖼️ Pievienot bildi"}
   </button>
 </div>
 
