@@ -86,28 +86,28 @@ const settingsDividerStyle = {
 export default function App() {
   const galleryInputRef = useRef(null);
   const longPressRef = useRef(null);
-  const [mealType, setMealType] = useState([]);
+  const [mealType, setMealType] = useState("");
   const [selectedTags, setSelectedTags] = useState([]);
   const [meals,setMeals] = useState([]);
   const [selectedMeal, setSelectedMeal] = useState(null);
-  const [selectedSide, setSelectedSide] = useState([]);
-  const [selectedSalad, setSelectedSalad] = useState([]);
+  const [selectedSide, setSelectedSide] = useState("");
+  const [selectedSalad, setSelectedSalad] = useState("");
   const [currentPage, setCurrentPage] = useState("mealPlans");
-  const [newMealName, setNewMealName] = useState([]);
+  const [newMealName, setNewMealName] = useState("");
   const [editingMeal, setEditingMeal] = useState(null);
   const [showEditPopup, setShowEditPopup] = useState(false);
   const [savedMealPlans, setSavedMealPlans] = useState([]);
   const [session, setSession] = useState(null);
   const [hasDatabase, setHasDatabase] = useState(false);
   const [databaseId, setDatabaseId] = useState(null);
-  const [databaseName, setDatabaseName] = useState([]);
+  const [databaseName, setDatabaseName] = useState("");
   const [showCreateDbPopup,  setShowCreateDbPopup] = useState(false);
-  const [newDatabaseName,  setNewDatabaseName] = useState([]);
+  const [newDatabaseName,  setNewDatabaseName] = useState("");
   const [loadingDatabase, setLoadingDatabase] = useState(true);
   const [pendingInvites, setPendingInvites] = useState([]);
   const [sentInvites, setSentInvites] =  useState([]);
   const [loadingSession, setLoadingSession] = useState(true);
-  const [searchText, setSearchText] = useState([]);
+  const [searchText, setSearchText] = useState("");
 
 function TopNavigation() {
   return (
