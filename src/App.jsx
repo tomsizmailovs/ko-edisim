@@ -3870,7 +3870,7 @@ onClick={() => {
     backgroundColor: "#4CAF50",
     color: "#fff",
     fontWeight: "bold",
-    fontSize: "18px",
+    fontSize: "24px",
   }}
 >
   💾 Saglabāt ēdienkarti
