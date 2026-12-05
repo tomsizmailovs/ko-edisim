@@ -3221,12 +3221,17 @@ onClick={() => {
         <img
         src={meal.image}
         alt={meal.name}
+        draggable={false}
         style={{
           width: "100%",
           height: "160px",
           objectFit: "cover",
           borderRadius: "8px",
           marginBottom: 0,
+          userSelect: "none",
+          WebkitUserSelect: "none",
+          WebkitTouchCallout: "none",
+          pointerEvents: "none",
         }}
         />
       )}
@@ -3513,6 +3518,12 @@ onClick={() => {
     color: "#000",
     fontSize: "16px",
   }}
+  onInput={(e) => {
+  e.target.style.height = "auto";
+  e.target.style.height =
+    e.target.scrollHeight + "px";
+}}
+
 />
 
 <DoubleLine />
