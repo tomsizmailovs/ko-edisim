@@ -3578,6 +3578,8 @@ onClick={() => {
 ))}
 </div>
 
+<DoubleLine />
+
 {newMealTypes
 .filter(
   (mealType) =>
@@ -3810,8 +3812,6 @@ onClick={() => {
   />
 )}
 
-
-
 <button
   onClick={async () => {
     setShowEditPopup(false);
@@ -3833,7 +3833,6 @@ onClick={() => {
 >
   💾 Saglabāt
 </button>
-
 
     </div>
   </div>
