@@ -3840,7 +3840,7 @@ onClick={() => {
 <div
   style={{
     backgroundColor: "#F5F5F5",
-    padding: "16px",
+    padding: "12px",
     borderRadius: "16px",
     border: "1px solid #E0E0E0",
     marginTop: "8px",
@@ -3870,7 +3870,7 @@ onClick={() => {
     backgroundColor: "#4CAF50",
     color: "#fff",
     fontWeight: "bold",
-    fontSize: "24px",
+    fontSize: "16px",
   }}
 >
   💾 Saglabāt ēdienkarti
