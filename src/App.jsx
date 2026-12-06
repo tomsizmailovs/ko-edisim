@@ -79,7 +79,7 @@ const filterGroups = {
 
 const settingsDividerStyle = {
   border: "none",
-  borderTop: "1px solid #000",
+  borderTop: "1px solid #fff",
   margin: "12px 0",
 };
 
@@ -315,7 +315,7 @@ async function signOut() {
   await supabase.auth.signOut();
 }
 
-const DoubleLine = ({ color = "#000" }) => (
+const DoubleLine = ({ color = "#fff" }) => (
 
   <div
     style={{
@@ -365,6 +365,10 @@ const primaryMealType =  newMealTypes[0] || "";
   const hasLunchDinner =
   newMealTypes.includes("Pusdienas") ||
   newMealTypes.includes("Vakariņas");
+  const hasNonDessertType =
+ newMealTypes.some(
+   type => type !== "Deserts"
+ );
 
 const [newMealImage, setNewMealImage] = useState(null);
 
@@ -654,7 +658,7 @@ let imageUrl = "";
 
 if (
   (
-    primaryMealType !== "Deserts" &&
+    hasNonDessertType &&
     newMealSelectedTags.length === 0
   ) ||
   !newMealImage
@@ -848,6 +852,35 @@ async function updateMeal() {
   await loadMeals();
 
 resetMealForm();
+}
+
+async function deleteMeal() {
+
+ const { data: existingMeal } =
+ await supabase
+ .from("meals")
+ .select("*")
+ .eq("name", editingMeal.name)
+.single();
+
+ if (!existingMeal) return;
+
+ await supabase
+ .from("meal_tags")
+ .delete()
+ .eq("meal_id", existingMeal.id);
+
+ await supabase
+.from("meals")
+ .delete()
+ .eq("id", existingMeal.id);
+
+ await loadMeals();
+
+ setShowEditPopup(false);
+
+resetMealForm();
+
 }
 
 function addToMealPlan(meal) {
@@ -2035,7 +2068,7 @@ if (currentPage === "settings") {
     backgroundColor: "#EF5350",
     color: "#000",
     fontWeight: "bold",
-    fontSize: "16px",
+    fontSize: "18px",
     cursor: "pointer",
   }}
 >
@@ -2604,8 +2637,8 @@ if (card.value === "addSalad") {
     marginBottom: "12px",
   }}
 >
-  {primaryMealType !== "Deserts" &&
-  newMealSelectedTags.length === 0 && (
+  {hasNonDessertType &&
+newMealSelectedTags.length === 0 && (
     <div>
       🏷️ Nav izvēlēts neviens filtrs
     </div>
@@ -2616,7 +2649,7 @@ if (card.value === "addSalad") {
   )}
 </div>
 
-{primaryMealType !== "Deserts" &&
+{hasNonDessertType &&
 newMealSelectedTags.length === 0 && (
       <button
   onClick={() =>
@@ -2901,7 +2934,7 @@ filter(
         cursor: "pointer",
       }}
     >
-      🖼️ Bilde
+      🖼️ Pievienot bildi
     </button>
   </div>
 )}
@@ -3687,8 +3720,6 @@ onClick={() => {
   )
 )}
 
-{newMealTypes.length > 0 && <DoubleLine />}
-
 {(
   hasLunchDinner
 ) && (
@@ -3751,6 +3782,22 @@ onClick={() => {
   </div>
 )}
 
+{newMealTypes.length === 0 ? (
+
+ <div
+ style={{
+   textAlign: "center",
+   marginTop: "12px",
+   fontWeight: "bold",
+   color: "#666"
+ }}
+ >
+ Nav aktivizēta neviena ēdienreize
+ </div>
+
+) : (
+
+<>
 <DoubleLine />
 
 <div
@@ -3781,6 +3828,8 @@ onClick={() => {
  : "🖼️ Pievienot bildi"}
   </button>
 </div>
+</>
+    )}
 
 <input
   ref={galleryInputRef}
@@ -3825,6 +3874,8 @@ onClick={() => {
   />
 )}
 
+{newMealTypes.length > 0 && (
+
 <button
   onClick={async () => {
     setShowEditPopup(false);
@@ -3846,7 +3897,41 @@ onClick={() => {
 >
   💾 Saglabāt
 </button>
+)}
 
+{newMealTypes.length > 0 && (
+<button
+
+ onClick={deleteMeal}
+
+ style={{
+
+ width: "100%",
+
+ marginTop: "8px",
+
+ padding: "14px",
+
+ borderRadius: "16px",
+
+ border: "2px solid #B71C1C",
+ backgroundColor: "#EF5350",
+
+ color: "#fff",
+
+ fontWeight: "bold",
+fontSize: "18px",
+
+ cursor: "pointer",
+
+ }}
+
+>
+
+ 🗑️ Dzēst
+
+</button>
+)}
     </div>
   </div>
 )}
@@ -3996,7 +4081,7 @@ onClick={() => {
 <div
   style={{
     backgroundColor: "#F5F5F5",
-    padding: "16px",
+    padding: "12px",
     borderRadius: "16px",
     border: "1px solid #E0E0E0",
     marginTop: 0,
