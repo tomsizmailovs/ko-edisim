@@ -1121,6 +1121,9 @@ function renderShoppingCategory(
 
 async function loadUserDatabases(userId, userEmail) {
 
+console.log("EMAIL:", userEmail);
+console.log("OWNER:", OWNER_EMAIL);
+
   const { data, error } =
     await supabase
       .from("user_databases")
