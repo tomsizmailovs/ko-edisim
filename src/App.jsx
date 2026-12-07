@@ -117,7 +117,6 @@ export default function App() {
   const [loadingSession, setLoadingSession] = useState(true);
   const [searchText, setSearchText] = useState("");
   const TEMPLATE_DATABASE_ID = 1;
-  const OWNER_EMAIL = "tomsizmailovs@gmail.com";
   const [showCreateNamePopup, setShowCreateNamePopup]
  = useState(false);
 
@@ -1120,7 +1119,7 @@ function renderShoppingCategory(
   );
 }
 
-async function loadUserDatabases(userId) {
+async function loadUserDatabases(userId, userEmail) {
 
   const { data, error } =
     await supabase
@@ -1136,9 +1135,19 @@ async function loadUserDatabases(userId) {
 
   setHasDatabase(data.length > 0);
 
+console.log(
+ "EMAIL:",
+ userEmail
+);
+
+console.log(
+ "OWNER:",
+ OWNER_EMAIL
+);
+
   if (
  data.length === 0 &&
- session?.user?.email === OWNER_EMAIL
+ userEmail === OWNER_EMAIL
 ) {
 
  const { error: insertError } =
@@ -1346,8 +1355,9 @@ useEffect(() => {
     }
 
     if (session) {
-      loadUserDatabases(
-        session.user.id);
+      await loadUserDatabases(
+        session.user.id,
+      session.user.email);
     }
 
 setLoadingSession(false);
@@ -1368,7 +1378,8 @@ setLoadingSession(false);
       await checkInvites(session);
 
       await loadUserDatabases(
-        session.user.id
+        session.user.id,
+        session.user.email
       );
 
     }
