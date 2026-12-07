@@ -86,6 +86,7 @@ const settingsDividerStyle = {
 export default function App() {
   const galleryInputRef = useRef(null);
   const longPressRef = useRef(null);
+  const editTextareaRef = useRef(null);
   const [mealType, setMealType] = useState("");
   const [selectedTags, setSelectedTags] = useState([]);
   const [meals,setMeals] = useState([]);
@@ -1281,6 +1282,20 @@ useEffect(() => {
   loadSentInvites();
 
 }, [databaseId]);
+
+useEffect(() => {
+  if (
+    showEditPopup &&
+    editTextareaRef.current
+  ) {
+    const textarea =
+      editTextareaRef.current;
+
+    textarea.style.height = "auto";
+    textarea.style.height =
+      textarea.scrollHeight + "px";
+  }
+}, [showEditPopup, newMealName]);
 
 const filteredMeals = meals.filter((meal) => {
 
@@ -3533,12 +3548,11 @@ onClick={() => {
         🛠️ Rediģēt ēdienu
       </h2>
 
-      <textarea
+<textarea
+  ref={editTextareaRef}
   value={newMealName}
   onChange={(e) =>
-    setNewMealName(
-      e.target.value
-    )
+    setNewMealName(e.target.value)
   }
   rows={1}
   style={{
@@ -3551,14 +3565,13 @@ onClick={() => {
     backgroundColor: "#fff",
     color: "#000",
     fontSize: "16px",
-    minHeight: "42px",
     overflow: "hidden",
   }}
-onInput={(e) => {
-  e.target.style.height = "auto";
-  e.target.style.height = `${e.target.scrollHeight}px`;
-}}
-
+  onInput={(e) => {
+    e.target.style.height = "auto";
+    e.target.style.height =
+      e.target.scrollHeight + "px";
+  }}
 />
 
 <DoubleLine color="#000" />
@@ -3664,8 +3677,14 @@ onClick={() => {
               key={index}
               style={{
                 display: "grid",
-                gridTemplateColumns:
-                  "repeat(auto-fit, minmax(120px, 1fr))",
+               gridTemplateColumns:
+  group.length === 4
+    ? "1fr 1fr 1fr 1fr"
+    : group.length === 3
+    ? "1fr 1fr 1fr"
+    : group.length === 2
+    ? "1fr 1fr"
+    : "1fr",
                 gap: "8px",
                 width: "100%",
               }}
