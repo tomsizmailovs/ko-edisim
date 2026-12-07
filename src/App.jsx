@@ -18,6 +18,10 @@ const navigationItems = [
     page: "settings",
     icon: "⚙️",
   },
+  {
+  page: "reset",
+  icon: "♻️",
+},
 ];
 
 const mealTypes = [
@@ -124,9 +128,56 @@ function TopNavigation() {
         {navigationItems.map((item) => (
           <button
             key={item.page}
-            onClick={() =>
-              setCurrentPage(item.page)
-            }
+            onClick={() => {
+
+  if (item.page === "reset") {
+
+    if (
+      window.confirm(
+        "Vai tiešām notīrīt visu iesākto darbu?"
+      )
+    ) {
+
+      localStorage.removeItem(
+        "mealPlan"
+      );
+
+      localStorage.removeItem(
+        "shoppingList"
+      );
+
+      localStorage.removeItem(
+        "uiState"
+      );
+
+      setMealPlan({
+        Brokastis: [],
+        Pusdienas: [],
+        Vakariņas: [],
+        Deserts: [],
+      });
+
+      setShoppingList({
+        vegetables: [],
+        fruits: [],
+        meatFish: [],
+        dairy: [],
+        grains: [],
+      });
+
+      setMealType("");
+      setSelectedTags([]);
+      setSearchText("");
+
+      setCurrentPage("home");
+    }
+
+    return;
+  }
+
+  setCurrentPage(item.page);
+
+}}
             style={{
               width:
                 currentPage === item.page
@@ -393,12 +444,26 @@ const [shoppingList, setShoppingList] = useState({
   grains: [],
 });
 
+useEffect(() => {
+  localStorage.setItem(
+    "shoppingList",
+    JSON.stringify(shoppingList)
+  );
+}, [shoppingList]);
+
 const [mealPlan, setMealPlan] = useState({
         Brokastis: [],
         Pusdienas: [],
         Vakariņas: [],
         Deserts:[],
 });
+
+useEffect(() => {
+  localStorage.setItem(
+    "mealPlan",
+    JSON.stringify(mealPlan)
+  );
+}, [mealPlan]);
 
 function toggleTag(tag) {
   if (selectedTags.includes(tag)) {
@@ -1296,6 +1361,28 @@ useEffect(() => {
       textarea.scrollHeight + "px";
   }
 }, [showEditPopup, newMealName]);
+
+useEffect(() => {
+  const savedMealPlan =
+    localStorage.getItem("mealPlan");
+
+  if (savedMealPlan) {
+    setMealPlan(
+      JSON.parse(savedMealPlan)
+    );
+  }
+}, []);
+
+useEffect(() => {
+  const savedShoppingList =
+    localStorage.getItem("shoppingList");
+
+  if (savedShoppingList) {
+    setShoppingList(
+      JSON.parse(savedShoppingList)
+    );
+  }
+}, []);
 
 const filteredMeals = meals.filter((meal) => {
 
