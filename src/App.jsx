@@ -113,6 +113,7 @@ export default function App() {
   const [sentInvites, setSentInvites] =  useState([]);
   const [loadingSession, setLoadingSession] = useState(true);
   const [searchText, setSearchText] = useState("");
+  const TEMPLATE_DATABASE_ID = 1;
 
 function TopNavigation() {
   return (
@@ -1395,31 +1396,146 @@ const filteredMeals = meals.filter((meal) => {
 
 async function attachTomDatabase() {
 
-  const { error } =
+  const TEMPLATE_DATABASE_ID = 1;
+
+  // izveido jaunu datubāzi
+
+  const { data: newDatabase, error: dbError } =
     await supabase
-      .from("user_databases")
+      .from("meal_databases")
       .insert([
         {
-          user_id:
-            session.user.id,
+          name: "Izmailovi"
+        }
+      ])
+      .select()
+      .single();
 
-          database_id: 1,
-        },
-      ]);
-
-  if (error) {
-    console.log(error);
-    alert("Kļūda");
+  if (dbError) {
+    console.log(dbError);
+    alert("Kļūda izveidojot datubāzi");
     return;
   }
 
-  setCurrentPage("home");
+  const newDatabaseId = newDatabase.id;
+
+  // piesaista lietotājam
+
+  await supabase
+    .from("user_databases")
+    .insert([
+      {
+        user_id: session.user.id,
+        database_id: newDatabaseId
+      }
+    ]);
+
+  // ielādē avota datus
+
+  const { data: meals } =
+    await supabase
+      .from("meals")
+      .select("*")
+      .eq("database_id", TEMPLATE_DATABASE_ID);
+
+  const { data: mealTags } =
+    await supabase
+      .from("meal_tags")
+      .select("*")
+      .eq("database_id", TEMPLATE_DATABASE_ID);
+
+  const { data: sides } =
+    await supabase
+      .from("meal_sides")
+      .select("*")
+      .eq("database_id", TEMPLATE_DATABASE_ID);
+
+  const { data: salads } =
+    await supabase
+      .from("meal_salads")
+      .select("*")
+      .eq("database_id", TEMPLATE_DATABASE_ID);
+
+  const idMap = {};
+
+  // kopē ēdienus
+
+  for (const meal of meals || []) {
+
+    const { data: insertedMeal } =
+      await supabase
+        .from("meals")
+        .insert([
+          {
+            name: meal.name,
+            meal_types: meal.meal_types,
+            image_url: meal.image_url,
+            has_sides: meal.has_sides,
+            has_salads: meal.has_salads,
+            database_id: newDatabaseId,
+          }
+        ])
+        .select()
+        .single();
+
+    idMap[meal.id] = insertedMeal.id;
+  }
+
+  // kopē tagus
+
+  for (const tag of mealTags || []) {
+
+    const newMealId = idMap[tag.meal_id];
+
+    if (!newMealId) continue;
+
+    await supabase
+      .from("meal_tags")
+      .insert([
+        {
+          meal_id: newMealId,
+          tag: tag.tag,
+          database_id: newDatabaseId,
+        }
+      ]);
+  }
+
+  // kopē piedevas
+
+  if (sides?.length) {
+
+    await supabase
+      .from("meal_sides")
+      .insert(
+        sides.map(side => ({
+          side_name: side.side_name,
+          database_id: newDatabaseId,
+        }))
+      );
+  }
+
+  // kopē salātus
+
+  if (salads?.length) {
+
+    await supabase
+      .from("meal_salads")
+      .insert(
+        salads.map(salad => ({
+          salad_name: salad.salad_name,
+          database_id: newDatabaseId,
+        }))
+      );
+  }
+
   setHasDatabase(true);
-  setDatabaseId(1);
+  setDatabaseId(newDatabaseId);
+
   await loadUserDatabases(
     session.user.id
   );
 
+  setCurrentPage("home");
 }
 
 async function checkInvites(session) {
