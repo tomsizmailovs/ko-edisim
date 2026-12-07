@@ -328,7 +328,7 @@ const DoubleLine = ({ color = "#fff" }) => (
     <hr
       style={{
         border: "none",
-        borderTop: `3px solid ${color}`,
+        borderTop: `2px solid ${color}`,
         width: "100%",
         margin: 0,
       }}
@@ -337,7 +337,7 @@ const DoubleLine = ({ color = "#fff" }) => (
     <hr
       style={{
         border: "none",
-        borderTop: `3px solid ${color}`,
+        borderTop: `2px solid ${color}`,
         width: "100%",
         margin: "4px 0 0 0",
       }}
