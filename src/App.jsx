@@ -1148,10 +1148,30 @@ console.log(
  OWNER_EMAIL
 );
 
-  if (
+if (
  data.length === 0 &&
  userEmail === OWNER_EMAIL
 ) {
+
+ console.log("OWNER DETECTED");
+ 
+ const { error: insertError } =
+ await supabase
+ .from("user_databases")
+ .insert([
+  {
+   user_id: userId,
+   database_id: 1,
+  },
+ ]);
+
+ console.log("INSERT ERROR:", insertError);
+
+ return loadUserDatabases(
+  userId,
+  userEmail
+ );
+} {
 
  const { error: insertError } =
  await supabase
