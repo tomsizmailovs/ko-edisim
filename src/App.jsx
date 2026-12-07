@@ -134,7 +134,7 @@ function TopNavigation() {
 
     if (
       window.confirm(
-        "Vai tiešām notīrīt visu iesākto darbu?"
+        "Notīrīt iesākto?"
       )
     ) {
 
