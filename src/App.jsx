@@ -3552,11 +3552,12 @@ onClick={() => {
     backgroundColor: "#fff",
     color: "#000",
     fontSize: "16px",
+    minHeight: "42px",
+    overflow: "hidden",
   }}
-  onInput={(e) => {
+onInput={(e) => {
   e.target.style.height = "auto";
-  e.target.style.height =
-    e.target.scrollHeight + "px";
+  e.target.style.height = `${e.target.scrollHeight}px`;
 }}
 
 />
@@ -3665,13 +3666,7 @@ onClick={() => {
               style={{
                 display: "grid",
                 gridTemplateColumns:
-                  group.length === 2
-                    ? "1fr 1fr"
-                    : group.length === 3
-                    ? "1fr 1fr 1fr"
-                    : group.length === 4
-                    ? "1fr 1fr 1fr 1fr"
-                    : "1fr",
+                  "repeat(auto-fit, minmax(120px, 1fr))",
                 gap: "8px",
                 width: "100%",
               }}
