@@ -3666,7 +3666,13 @@ onClick={() => {
               style={{
                 display: "grid",
                 gridTemplateColumns:
-                  "repeat(auto-fit, minmax(120px, 1fr))",
+  group.length === 2
+    ? "1fr 1fr"
+    : group.length === 3
+    ? "1fr 1fr 1fr"
+    : group.length === 4
+    ? "repeat(2, 1fr)"
+    : "1fr",
                 gap: "8px",
                 width: "100%",
               }}
