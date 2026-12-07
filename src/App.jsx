@@ -436,12 +436,18 @@ const [hasSalads, setHasSalads] =
 const [newMealSelectedTags,
   setNewMealSelectedTags] = useState([]);
 
-const [shoppingList, setShoppingList] = useState({
-  vegetables: [],
-  fruits: [],
-  meatFish: [],
-  dairy: [],
-  grains: [],
+const [shoppingList, setShoppingList] = useState(() => {
+  const saved = localStorage.getItem("shoppingList");
+
+  return saved
+    ? JSON.parse(saved)
+    : {
+        vegetables: [],
+        fruits: [],
+        meatFish: [],
+        dairy: [],
+        grains: [],
+      };
 });
 
 useEffect(() => {
@@ -451,11 +457,17 @@ useEffect(() => {
   );
 }, [shoppingList]);
 
-const [mealPlan, setMealPlan] = useState({
+const [mealPlan, setMealPlan] = useState(() => {
+  const saved = localStorage.getItem("mealPlan");
+
+  return saved
+    ? JSON.parse(saved)
+    : {
         Brokastis: [],
         Pusdienas: [],
         Vakariņas: [],
-        Deserts:[],
+        Deserts: [],
+      };
 });
 
 useEffect(() => {
@@ -1361,28 +1373,6 @@ useEffect(() => {
       textarea.scrollHeight + "px";
   }
 }, [showEditPopup, newMealName]);
-
-useEffect(() => {
-  const savedMealPlan =
-    localStorage.getItem("mealPlan");
-
-  if (savedMealPlan) {
-    setMealPlan(
-      JSON.parse(savedMealPlan)
-    );
-  }
-}, []);
-
-useEffect(() => {
-  const savedShoppingList =
-    localStorage.getItem("shoppingList");
-
-  if (savedShoppingList) {
-    setShoppingList(
-      JSON.parse(savedShoppingList)
-    );
-  }
-}, []);
 
 const filteredMeals = meals.filter((meal) => {
 
