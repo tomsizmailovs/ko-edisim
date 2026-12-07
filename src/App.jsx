@@ -2139,8 +2139,7 @@ if (currentPage === "addMeal") {
    
    <TopNavigation />
 
-<h1 style={pageTitleStyle}
->
+<h1 style={pageTitleStyle}>
   {editingMeal
     ? "Rediģēt ēdienu"
     : "Jauns ēdiens"}
@@ -3666,13 +3665,7 @@ onClick={() => {
               style={{
                 display: "grid",
                 gridTemplateColumns:
-  group.length === 2
-    ? "1fr 1fr"
-    : group.length === 3
-    ? "1fr 1fr 1fr"
-    : group.length === 4
-    ? "repeat(2, 1fr)"
-    : "1fr",
+                  "repeat(auto-fit, minmax(120px, 1fr))",
                 gap: "8px",
                 width: "100%",
               }}
