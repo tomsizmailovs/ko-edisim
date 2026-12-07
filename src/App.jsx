@@ -3561,7 +3561,7 @@ onClick={() => {
 
 />
 
-<DoubleLine />
+<DoubleLine color="#000" />
 
 <div
   style={{
@@ -3624,7 +3624,7 @@ onClick={() => {
 ))}
 </div>
 
-<DoubleLine />
+<DoubleLine color="#000" />
 
 {newMealTypes
 .filter(
@@ -3800,7 +3800,7 @@ onClick={() => {
 ) : (
 
 <>
-<DoubleLine />
+<DoubleLine color="#000" />
 
 <div
   style={{
