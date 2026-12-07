@@ -3786,7 +3786,7 @@ onClick={() => {
    textAlign: "center",
    marginTop: "12px",
    fontWeight: "bold",
-   color: "#666"
+   color: "#000"
  }}
  >
  Nav aktivizēta neviena ēdienreize
