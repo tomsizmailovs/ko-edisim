@@ -87,6 +87,9 @@ const settingsDividerStyle = {
   margin: "12px 0",
 };
 
+const OWNER_EMAIL = "tomsizmailovs@gmail.com";
+
+
 export default function App() {
   const galleryInputRef = useRef(null);
   const longPressRef = useRef(null);
@@ -114,6 +117,7 @@ export default function App() {
   const [loadingSession, setLoadingSession] = useState(true);
   const [searchText, setSearchText] = useState("");
   const TEMPLATE_DATABASE_ID = 1;
+  const OWNER_EMAIL = "tomsizmailovs@gmail.com";
   const [showCreateNamePopup, setShowCreateNamePopup]
  = useState(false);
 
@@ -1132,6 +1136,30 @@ async function loadUserDatabases(userId) {
 
   setHasDatabase(data.length > 0);
 
+  if (
+ data.length === 0 &&
+ session?.user?.email === OWNER_EMAIL
+) {
+
+ const { error: insertError } =
+ await supabase
+
+ .from("user_databases")
+
+ .insert([
+  {
+   user_id: userId,
+   database_id: 1,
+  },
+ ]);
+
+ if (insertError) {
+  console.log(insertError);
+ }
+
+ return loadUserDatabases(userId);
+}
+
   if (data.length > 0) {
 
     const dbId =
@@ -1601,7 +1629,7 @@ if (!newDatabaseName.trim()) {
   await loadDatabaseInfo(data.id);
   setCurrentPage("addMeal");
   setNewDatabaseName("");
-setShowCreateDbPopup(false);
+setShowCreateNamePopup(false);
 }
 
 async function addNewSide() {
