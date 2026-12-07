@@ -114,6 +114,8 @@ export default function App() {
   const [loadingSession, setLoadingSession] = useState(true);
   const [searchText, setSearchText] = useState("");
   const TEMPLATE_DATABASE_ID = 1;
+  const [showCreateNamePopup, setShowCreateNamePopup]
+ = useState(false);
 
 function TopNavigation() {
   return (
@@ -1394,148 +1396,150 @@ const filteredMeals = meals.filter((meal) => {
  return tagMatch && searchMatch;
 });
 
-async function attachTomDatabase() {
+async function createTemplateDatabase() {
 
-  const TEMPLATE_DATABASE_ID = 1;
+ const TEMPLATE_DATABASE_ID = 1;
 
-  // izveido jaunu datubāzi
+ const { data: newDatabase, error } =
+  await supabase
+   .from("meal_databases")
+   .insert([
+    {
+     name: "Izmailovi"
+    }
+   ])
+   .select()
+   .single();
 
-  const { data: newDatabase, error: dbError } =
-    await supabase
-      .from("meal_databases")
-      .insert([
-        {
-          name: "Izmailovi"
-        }
-      ])
-      .select()
-      .single();
+ if (error) {
+  alert("Kļūda");
+  return;
+ }
 
-  if (dbError) {
-    console.log(dbError);
-    alert("Kļūda izveidojot datubāzi");
-    return;
-  }
+ const newDatabaseId =
+  newDatabase.id;
 
-  const newDatabaseId = newDatabase.id;
+ await supabase
+  .from("user_databases")
+  .insert([
+   {
+    user_id: session.user.id,
+    database_id: newDatabaseId,
+   },
+  ]);
 
-  // piesaista lietotājam
+ const { data: meals } =
+  await supabase
+   .from("meals")
+   .select("*")
+   .eq(
+    "database_id",
+    TEMPLATE_DATABASE_ID
+   );
+
+ const { data: tags } =
+  await supabase
+   .from("meal_tags")
+   .select("*")
+   .eq(
+    "database_id",
+    TEMPLATE_DATABASE_ID
+   );
+
+ const { data: sides } =
+  await supabase
+   .from("meal_sides")
+   .select("*")
+   .eq(
+    "database_id",
+    TEMPLATE_DATABASE_ID
+   );
+
+ const { data: salads } =
+  await supabase
+   .from("meal_salads")
+   .select("*")
+   .eq(
+    "database_id",
+    TEMPLATE_DATABASE_ID
+   );
+
+ const mealIdMap = {};
+
+ for (const meal of meals || []) {
+
+  const { data: insertedMeal } =
+   await supabase
+    .from("meals")
+    .insert([
+     {
+      name: meal.name,
+      meal_types: meal.meal_types,
+      image_url: meal.image_url,
+      has_sides: meal.has_sides,
+      has_salads: meal.has_salads,
+      database_id: newDatabaseId,
+     },
+    ])
+    .select()
+    .single();
+
+  mealIdMap[meal.id] =
+   insertedMeal.id;
+ }
+
+ for (const tag of tags || []) {
+
+  const newMealId =
+   mealIdMap[tag.meal_id];
+
+  if (!newMealId) continue;
 
   await supabase
-    .from("user_databases")
-    .insert([
-      {
-        user_id: session.user.id,
-        database_id: newDatabaseId
-      }
-    ]);
+   .from("meal_tags")
+   .insert([
+    {
+     meal_id: newMealId,
+     tag: tag.tag,
+     database_id: newDatabaseId,
+    },
+   ]);
+ }
 
-  // ielādē avota datus
+ if (sides?.length) {
 
-  const { data: meals } =
-    await supabase
-      .from("meals")
-      .select("*")
-      .eq("database_id", TEMPLATE_DATABASE_ID);
+  await supabase
+   .from("meal_sides")
+   .insert(
+    sides.map(side => ({
+     side_name: side.side_name,
+     database_id: newDatabaseId,
+    }))
+   );
+ }
 
-  const { data: mealTags } =
-    await supabase
-      .from("meal_tags")
-      .select("*")
-      .eq("database_id", TEMPLATE_DATABASE_ID);
+ if (salads?.length) {
 
-  const { data: sides } =
-    await supabase
-      .from("meal_sides")
-      .select("*")
-      .eq("database_id", TEMPLATE_DATABASE_ID);
+  await supabase
+   .from("meal_salads")
+   .insert(
+    salads.map(salad => ({
+     salad_name: salad.salad_name,
+     database_id: newDatabaseId,
+    }))
+   );
+ }
 
-  const { data: salads } =
-    await supabase
-      .from("meal_salads")
-      .select("*")
-      .eq("database_id", TEMPLATE_DATABASE_ID);
+ setShowCreateDbPopup(false);
 
-  const idMap = {};
+ setHasDatabase(true);
+ setDatabaseId(newDatabaseId);
 
-  // kopē ēdienus
+ await loadUserDatabases(
+  session.user.id
+ );
 
-  for (const meal of meals || []) {
-
-    const { data: insertedMeal } =
-      await supabase
-        .from("meals")
-        .insert([
-          {
-            name: meal.name,
-            meal_types: meal.meal_types,
-            image_url: meal.image_url,
-            has_sides: meal.has_sides,
-            has_salads: meal.has_salads,
-            database_id: newDatabaseId,
-          }
-        ])
-        .select()
-        .single();
-
-    idMap[meal.id] = insertedMeal.id;
-  }
-
-  // kopē tagus
-
-  for (const tag of mealTags || []) {
-
-    const newMealId = idMap[tag.meal_id];
-
-    if (!newMealId) continue;
-
-    await supabase
-      .from("meal_tags")
-      .insert([
-        {
-          meal_id: newMealId,
-          tag: tag.tag,
-          database_id: newDatabaseId,
-        }
-      ]);
-  }
-
-  // kopē piedevas
-
-  if (sides?.length) {
-
-    await supabase
-      .from("meal_sides")
-      .insert(
-        sides.map(side => ({
-          side_name: side.side_name,
-          database_id: newDatabaseId,
-        }))
-      );
-  }
-
-  // kopē salātus
-
-  if (salads?.length) {
-
-    await supabase
-      .from("meal_salads")
-      .insert(
-        salads.map(salad => ({
-          salad_name: salad.salad_name,
-          database_id: newDatabaseId,
-        }))
-      );
-  }
-
-  setHasDatabase(true);
-  setDatabaseId(newDatabaseId);
-
-  await loadUserDatabases(
-    session.user.id
-  );
-
-  setCurrentPage("home");
+ setCurrentPage("home");
 }
 
 async function checkInvites(session) {
@@ -1945,27 +1949,6 @@ if (
       </h1>
 
       <button
-        onClick={
-          attachTomDatabase
-        }
-        style={{
-          width: "100%",
-          padding: "14px",
-          marginBottom: "12px",
-          borderRadius: "12px",
-          border:
-            "2px solid #000",
-          backgroundColor:
-            "#fff",
-          fontWeight: "bold",
-          color: "#000",
-          fontSize: "18px",
-        }}
-      >
-        📦 Ielādēt Izmailovu ēdienus
-      </button>
-
-      <button
         onClick={() =>
           setShowCreateDbPopup(true)
         }
@@ -2044,42 +2027,121 @@ if (
   Jauna datubāze
 </h3>
 
-      <input
-        value={newDatabaseName}
-        onChange={(e) =>
-          setNewDatabaseName(
-            e.target.value
-          )
-        }
-        placeholder="Datubāzes nosaukums"
-        style={{
-          width: "100%",
-          padding: "12px",
-          marginBottom: "12px",
-          boxSizing: "border-box",
-          fontSize: "16px",
-        }}
-      />
+<button
+ onClick={createTemplateDatabase}
+ style={{
+  width: "100%",
+  padding: "14px",
+  marginBottom: "12px",
+  borderRadius: "12px",
+  border: "2px solid #000",
+  backgroundColor: "#fff",
+  fontWeight: "bold",
+  color: "#000",
+  fontSize: "18px",
+  cursor: "pointer",
+ }}
+>
+ 📦 Izmailovu sagatave
+</button>
 
 <button
-onClick={createDatabase}
-style={{
-width: "100%",
-padding: "14px",
-borderRadius: "12px",
-border: "2px solid #000",
-backgroundColor: "#fff",
-fontWeight: "bold",
-color: "#000",
-fontSize: "18px",
-cursor: "pointer",
-}}
+ onClick={() => {
+  setShowCreateDbPopup(false);
+  setShowCreateNamePopup(true);
+ }}
+ style={{
+  width: "100%",
+  padding: "14px",
+  borderRadius: "12px",
+  border: "2px solid #000",
+  backgroundColor: "#fff",
+  fontWeight: "bold",
+  color: "#000",
+  fontSize: "18px",
+  cursor: "pointer",
+ }}
 >
-➕ Izveidot jaunu datubāzi
+ ➕ Sava datubāze
 </button>
 
     </div>
   </div>
+)}
+
+{showCreateNamePopup && (
+ <div
+  onClick={() =>
+   setShowCreateNamePopup(false)
+  }
+  style={{
+   position: "fixed",
+   inset: 0,
+   backgroundColor: "rgba(0,0,0,0.5)",
+   display: "flex",
+   justifyContent: "center",
+   alignItems: "center",
+   zIndex: 2000,
+  }}
+ >
+  <div
+   onClick={(e) =>
+    e.stopPropagation()
+   }
+   style={{
+    background: "#fff",
+    padding: "16px",
+    borderRadius: "16px",
+    width: "90%",
+    maxWidth: "320px",
+   }}
+  >
+
+   <h3
+    style={{
+     color: "#000",
+     textAlign: "center",
+     marginTop: 0,
+    }}
+   >
+    Jauna datubāze
+   </h3>
+
+   <input
+    value={newDatabaseName}
+    onChange={(e) =>
+     setNewDatabaseName(
+      e.target.value
+     )
+    }
+    placeholder="Datubāzes nosaukums"
+    style={{
+     width: "100%",
+     padding: "12px",
+     marginBottom: "12px",
+     boxSizing: "border-box",
+    }}
+   />
+
+   <button
+    onClick={createDatabase}
+    style={{
+     width: "100%",
+     padding: "14px",
+     borderRadius: "12px",
+     border: "2px solid #000",
+     backgroundColor: "#fff",
+     fontWeight: "bold",
+     color: "#000",
+     fontSize: "18px",
+     cursor: "pointer",
+    }}
+   >
+    ✅ Izveidot
+   </button>
+
+  </div>
+ </div>
 )}
 
 </> 
