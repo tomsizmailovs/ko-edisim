@@ -251,7 +251,7 @@ async function acceptInvite(invite) {
     })
     .eq("id", invite.id);
 
-  await loadUserDatabases(session.user.id);
+  await loadUserDatabases(session.user.id, session.user.email);
   setCurrentPage("mealPlans");
   setPendingInvites([]);
 }
@@ -1121,9 +1121,6 @@ function renderShoppingCategory(
 
 async function loadUserDatabases(userId, userEmail) {
 
-console.log("EMAIL:", userEmail);
-console.log("OWNER:", OWNER_EMAIL);
-
   const { data, error } =
     await supabase
       .from("user_databases")
@@ -1152,8 +1149,6 @@ if (
  data.length === 0 &&
  userEmail === OWNER_EMAIL
 ) {
-
- console.log("OWNER DETECTED");
  
  const { error: insertError } =
  await supabase
@@ -1164,8 +1159,6 @@ if (
    database_id: 1,
   },
  ]);
-
- console.log("INSERT ERROR:", insertError);
 
  return loadUserDatabases(
   userId,
@@ -1441,8 +1434,6 @@ const filteredMeals = meals.filter((meal) => {
 
 async function createTemplateDatabase() {
 
- const TEMPLATE_DATABASE_ID = 1;
-
  const { data: newDatabase, error } =
   await supabase
    .from("meal_databases")
@@ -1579,7 +1570,8 @@ async function createTemplateDatabase() {
  setDatabaseId(newDatabaseId);
 
  await loadUserDatabases(
-  session.user.id
+  session.user.id,
+  session.user.email
  );
 
  setCurrentPage("home");
@@ -1699,7 +1691,8 @@ await supabase
     .eq(
       "user_id",
       session.user.id
-    );
+    )
+    .eq("database_id", databaseId);
 
   setHasDatabase(false);
   setDatabaseId(null);
@@ -2273,10 +2266,43 @@ if (currentPage === "mealPlans") {
       <b>{type}</b>
 
       {meals.map((meal) => (
-        <div key={meal.name}>
-          • {meal.name}
-        </div>
-      ))}
+
+ <div
+  key={meal.name}
+  style={{
+   padding: "6px",
+   marginBottom: "6px",
+   border: "2px solid #FBC02D",
+   borderRadius: "8px",
+   backgroundColor: "#FFF59D",
+   color: "#222",
+  }}
+ >
+
+  <div
+   style={{
+    fontSize: "12px",
+    fontWeight: "bold",
+   }}
+  >
+   {meal.name}
+  </div>
+
+  {meal.side && (
+   <div style={{ fontSize: "10px" }}>
+    🍚 {meal.side}
+   </div>
+  )}
+
+  {meal.salad && (
+   <div style={{ fontSize: "10px" }}>
+    🥗 {meal.salad}
+   </div>
+  )}
+
+ </div>
+
+))}
     </div>
 ))}
 
@@ -3832,6 +3858,7 @@ onClick={() => {
         overflowY: "auto",
         borderRadius: "16px",
         padding: "12px",
+        fontSize: "0.9rem",
       }}
     >
 
