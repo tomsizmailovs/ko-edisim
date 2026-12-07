@@ -1171,25 +1171,6 @@ if (
   userId,
   userEmail
  );
-} {
-
- const { error: insertError } =
- await supabase
-
- .from("user_databases")
-
- .insert([
-  {
-   user_id: userId,
-   database_id: 1,
-  },
- ]);
-
- if (insertError) {
-  console.log(insertError);
- }
-
- return loadUserDatabases(userId);
 }
 
   if (data.length > 0) {
