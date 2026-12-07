@@ -2244,6 +2244,7 @@ if (card.value === "addSalad") {
       <h3
   style={{
     marginTop: 0,
+    marginBottom: "6px",
     textAlign: "center",
     color: "#000",
   }}
@@ -2433,6 +2434,7 @@ if (card.value === "addSalad") {
       <h3
         style={{
           marginTop: 0,
+          marginBottom: "6px",
           textAlign: "center",
           color: "#000",
         }}
