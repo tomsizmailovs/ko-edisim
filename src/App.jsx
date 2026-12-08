@@ -2224,34 +2224,30 @@ if (currentPage === "mealPlans") {
       padding: "12px",
       marginBottom: "12px",
       position: "relative",
+      backgroundColor: "#fff",
     }}
   >
  <button
   onClick={() => deleteMealPlan(plan.id)}
-  style={{
-    position: "absolute",
-    top: "8px",
-    right: "8px",
-    width: "28px",
-    height: "28px",
-    borderRadius: "50%",
-    border: "2px solid #7F0000",
-    backgroundColor: "#EF5350",
-    color: "#000",
-    fontWeight: "bold",
-
-    cursor: "pointer",
-
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-
-    fontSize: "16px",
-    fontWeight: "bold",
-
-    padding: 0,
-    lineHeight: 1,
-  }}
+style={{
+  position: "absolute",
+  top: "8px",
+  right: "8px",
+  width: "28px",
+  height: "28px",
+  borderRadius: "50%",
+  border: "2px solid #7F0000",
+  backgroundColor: "#EF5350",
+  color: "#000",
+  cursor: "pointer",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: 0,
+  fontSize: "18px",
+  fontWeight: "bold",
+  lineHeight: 1,
+}}
 >
   −
 </button>
@@ -2282,8 +2278,8 @@ if (currentPage === "mealPlans") {
    marginBottom: "6px",
    border: "2px solid #FBC02D",
    borderRadius: "8px",
-   backgroundColor: "#fff",
-   color: "#000",
+   backgroundColor: "#FFF59D",
+   color: "#222",
   }}
  >
 
