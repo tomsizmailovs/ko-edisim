@@ -2249,7 +2249,13 @@ style={{
   lineHeight: 1,
 }}
 >
+  <span
+  style={{
+    marginTop: "-2px",
+  }}
+>
   −
+</span>
 </button>
 
 {Object.entries(plan.plan)
