@@ -2188,9 +2188,12 @@ if (currentPage === "mealPlans") {
   return (
     <div
       style={{
-        maxWidth: "380px",
+        
+        width: "100%",
+        maxWidth: "100%",
         margin: "0 auto",
         padding: "12px",
+        boxSizing: "border-box",
       }}
     >
 <TopNavigation />
@@ -2274,8 +2277,8 @@ if (currentPage === "mealPlans") {
    marginBottom: "6px",
    border: "2px solid #FBC02D",
    borderRadius: "8px",
-   backgroundColor: "#FFF59D",
-   color: "#222",
+   backgroundColor: "#fff",
+   color: "#000",
   }}
  >
 
