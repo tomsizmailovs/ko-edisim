@@ -3974,7 +3974,8 @@ onClick={() => {
 
     <div key={mealType}>
 
-      {mealTypeIndex > 0 && <DoubleLine />}
+      {mealTypeIndex > 0 && (
+        <DoubleLine color="#000" />)}
 
       <h3
         style={{
