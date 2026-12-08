@@ -2226,22 +2226,19 @@ if (currentPage === "mealPlans") {
       position: "relative",
     }}
   >
-    <button
-  onClick={() =>
-    deleteMealPlan(plan.id)
-  }
+ <button
+  onClick={() => deleteMealPlan(plan.id)}
   style={{
     position: "absolute",
     top: "8px",
     right: "8px",
-
-    width: "24px",
-    height: "24px",
-
+    width: "28px",
+    height: "28px",
     borderRadius: "50%",
-    border: "1px solid #000",
-
-    backgroundColor: "#fff",
+    border: "2px solid #7F0000",
+    backgroundColor: "#EF5350",
+    color: "#000",
+    fontWeight: "bold",
 
     cursor: "pointer",
 
@@ -2266,7 +2263,15 @@ if (currentPage === "mealPlans") {
   )
   .map(([type, meals]) => (
     <div key={type}>
-      <b>{type}</b>
+      <b
+  style={{
+    color: "#000",
+    display: "block",
+    marginBottom: "6px",
+  }}
+>
+  {type}
+</b>
 
       {meals.map((meal) => (
 
