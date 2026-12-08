@@ -4010,7 +4010,7 @@ onClick={() => {
     : group.length === 2
     ? "1fr 1fr"
     : "1fr",
-                gap: "8px",
+                gap: "6px",
                 width: "100%",
               }}
             >
@@ -4024,9 +4024,9 @@ onClick={() => {
                     toggleNewMealTag(tag)
                   }
                   style={{
-                    padding: "10px",
-                    borderRadius: "12px",
-                    fontSize: "15px",
+                    padding: "8px 4px",
+                    borderRadius: "10px",
+                    fontSize: "13px",
                     border:
                       newMealSelectedTags.includes(tag)
                         ? "2px solid #0D4715"
