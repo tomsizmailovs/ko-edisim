@@ -124,12 +124,30 @@ function TopNavigation() {
   return (
     
       <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          gap: "10px",
-          marginBottom: "12px",
-        }}
+       style={{
+ position: "sticky",
+ top: "8px",
+ zIndex: 1000,
+
+ display: "flex",
+ justifyContent: "center",
+ gap: "10px",
+
+ padding: "10px",
+ marginBottom: "12px",
+
+ borderRadius: "20px",
+
+ backgroundColor: "rgba(255,255,255,0.65)",
+ border: "1px solid rgba(255,255,255,0.5)",
+boxShadow: "0 2px 10px rgba(0,0,0,0.15)",
+
+ backdropFilter: "blur(10px)",
+ WebkitBackdropFilter: "blur(10px)",
+ width: "fit-content",
+marginLeft: "auto",
+marginRight: "auto",
+}}
       >
         {navigationItems.map((item) => (
           <button
@@ -2198,6 +2216,8 @@ if (currentPage === "mealPlans") {
     >
 <TopNavigation />
 
+<div style={{ height: "10px" }} />
+
 <h1 style={pageTitleStyle}>
 Ēdienkartes
 </h1>
@@ -2215,18 +2235,29 @@ if (currentPage === "mealPlans") {
   </p>
 )}
 
+<div
+ style={{
+ display: "flex",
+ overflowX: "auto",
+ gap: "12px",
+ scrollSnapType: "x mandatory",
+ paddingBottom: "8px",
+ }}
+>
 {savedMealPlans.map((plan) => (
-  <div
-    key={plan.id}
-    style={{
-      border: "2px solid #000",
-      borderRadius: "12px",
-      padding: "12px",
-      marginBottom: "12px",
-      position: "relative",
-      backgroundColor: "#fff",
-    }}
-  >
+<div
+ key={plan.id}
+ style={{
+ minWidth: "250px",
+ flexShrink: 0,
+ scrollSnapAlign: "center",
+ border: "2px solid #000",
+ borderRadius: "12px",
+ padding: "8px",
+ position: "relative",
+ backgroundColor: "#fff",
+ }}
+>
  <button
   onClick={() => deleteMealPlan(plan.id)}
 style={{
@@ -2280,8 +2311,8 @@ style={{
  <div
   key={meal.name}
   style={{
-   padding: "6px",
-   marginBottom: "6px",
+   padding: "4px",
+   marginBottom: "4px",
    border: "2px solid #FBC02D",
    borderRadius: "8px",
    backgroundColor: "#FFF59D",
@@ -2291,7 +2322,7 @@ style={{
 
   <div
    style={{
-    fontSize: "12px",
+    fontSize: "11px",
     fontWeight: "bold",
    }}
   >
@@ -2299,13 +2330,13 @@ style={{
   </div>
 
   {meal.side && (
-   <div style={{ fontSize: "10px" }}>
+   <div style={{ fontSize: "9px" }}>
     🍚 {meal.side}
    </div>
   )}
 
   {meal.salad && (
-   <div style={{ fontSize: "10px" }}>
+   <div style={{ fontSize: "9px" }}>
     🥗 {meal.salad}
    </div>
   )}
@@ -2318,6 +2349,7 @@ style={{
 
     </div>
 ))}
+</div>
 </div>
 );
 }
@@ -2338,7 +2370,9 @@ if (currentPage === "settings") {
     >
       <TopNavigation />
 
-      <h1
+<div style={{ height: "10px" }} />
+
+<h1
         style={pageTitleStyle}>
         Iestatījumi
       </h1>
@@ -2487,6 +2521,8 @@ if (currentPage === "addMeal") {
     >
    
    <TopNavigation />
+
+<div style={{ height: "10px" }} />
 
 <h1 style={pageTitleStyle}>
   {editingMeal
@@ -3375,6 +3411,8 @@ function isInMealPlan(meal) {
     >
 
 <TopNavigation />
+
+<div style={{ height: "10px" }} />
 
 <h1 style={pageTitleStyle}>
   Ko ēdīsim?
