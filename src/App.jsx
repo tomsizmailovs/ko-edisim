@@ -4373,7 +4373,7 @@ fontSize: "18px",
     fontSize: "14px",
   }}
 >
-  💾 Saglabāt ēdienkarti
+  💾 Saglabāt
 </button>
 
   <div
