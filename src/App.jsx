@@ -3410,7 +3410,6 @@ function isInMealPlan(meal) {
         margin: "0 auto",
         padding: "12px",
         fontFamily: "Arial",
-        overflowX: "hidden",
       }}
     >
 
