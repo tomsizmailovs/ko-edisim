@@ -460,13 +460,15 @@ const [hasSalads, setHasSalads] =
 const [newMealSelectedTags,
   setNewMealSelectedTags] = useState([]);
 
-const [mealProducts, setMealProducts] = useState(() => {
- const saved = localStorage.getItem("mealProducts");
+const [mealProducts, setMealProducts] =
+ useState(() => {
+  const saved =
+   localStorage.getItem("mealProducts");
 
- return saved
- ? JSON.parse(saved)
- : {};
-});
+  return saved
+   ? JSON.parse(saved)
+   : {};
+ });
 
 useEffect(() => {
  localStorage.setItem(
@@ -1014,13 +1016,43 @@ function removeFromMealPlan(mealType, mealName) {
   }));
 }
 
-function updateMealProducts(
+function addMealProduct(mealName) {
+ setMealProducts(current => ({
+  ...current,
+  [mealName]: [
+   ...(current[mealName] || []),
+   ""
+  ]
+ }));
+}
+
+function updateMealProduct(
  mealName,
+ index,
  value
 ) {
  setMealProducts(current => ({
   ...current,
-  [mealName]: value,
+  [mealName]:
+   (current[mealName] || []).map(
+    (product, i) =>
+     i === index
+      ? value
+      : product
+   )
+ }));
+}
+
+function removeMealProduct(
+ mealName,
+ index
+) {
+ setMealProducts(current => ({
+  ...current,
+  [mealName]:
+   (current[mealName] || []).filter(
+    (_, i) => i !== index
+   )
  }));
 }
 
@@ -4389,6 +4421,7 @@ fontSize: "18px",
       textAlign: "center",
       marginTop: 0,
       color: "#000",
+      marginBottom: "4px",
     }}
   >
     🛒 Iepirkumu saraksts
@@ -4452,30 +4485,77 @@ fontSize: "18px",
        🥗 {meal.salad}
       </div>
      )}
+{(
+ mealProducts[meal.name] || [""]
+).map(
+ (product, index) => (
+  <div
+   key={index}
+   style={{
+    display: "flex",
+    gap: "6px",
+    marginBottom: "6px",
+   }}
+  >
+   <input
+    value={product}
+    onChange={(e) =>
+     updateMealProduct(
+      meal.name,
+      index,
+      e.target.value
+     )
+    }
+    placeholder="Produkts"
+    style={{
+     flex: 1,
+     padding: "8px",
+     borderRadius: "8px",
+     border: "2px solid #000",
+     backgroundColor: "#fff",
+     color: "#000",
+     fontSize: "14px",
+    }}
+   />
 
-     <textarea
-      value={
-       mealProducts[meal.name] || ""
-      }
-      onChange={(e) =>
-       updateMealProducts(
-        meal.name,
-        e.target.value
-       )
-      }
-      placeholder="Produkti šim ēdienam..."
-      rows={3}
-      style={{
-       width: "100%",
-       boxSizing: "border-box",
-       padding: "8px",
-       borderRadius: "8px",
-       border: "1px solid #ccc",
-       fontSize: "14px",
-       resize: "vertical",
-       marginTop: "4px",
-      }}
-     />
+   <button
+    onClick={() =>
+     removeMealProduct(
+      meal.name,
+      index
+     )
+    }
+    style={{
+     width: "36px",
+     borderRadius: "8px",
+     border: "2px solid #B71C1C",
+     backgroundColor: "#EF5350",
+     color: "#000",
+     fontWeight: "bold",
+    }}
+   >
+    ❌
+   </button>
+  </div>
+ )
+)}
+<button
+ onClick={() =>
+  addMealProduct(meal.name)
+ }
+ style={{
+  width: "100%",
+  padding: "8px",
+  borderRadius: "8px",
+  border: "2px solid #1B5E20",
+  backgroundColor: "#A5D6A7",
+  color: "#000",
+  fontWeight: "bold",
+  fontSize: "14px",
+ }}
+>
+ ➕ Pievienot produktu
+</button>
     </div>
    ))}
   </div>
