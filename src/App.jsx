@@ -2242,8 +2242,8 @@ if (currentPage === "mealPlans") {
     gap: "12px",
     scrollSnapType: "x mandatory",
     paddingBottom: "8px",
-    paddingLeft: "10%",
-    paddingRight: "10%",
+    paddingLeft: "5%",
+    paddingRight: "5%",
     boxSizing: "border-box",
   }}
 >
@@ -2252,7 +2252,7 @@ if (currentPage === "mealPlans") {
 <div
  key={plan.id}
  style={{
- minWidth: "85%",
+ minWidth: "90%",
  flexShrink: 0,
  scrollSnapAlign: "center",
  border: "2px solid #000",
