@@ -2252,7 +2252,7 @@ if (currentPage === "mealPlans") {
 <div
  key={plan.id}
  style={{
- minWidth: "80%",
+ minWidth: "85%",
  flexShrink: 0,
  scrollSnapAlign: "center",
  border: "2px solid #000",
