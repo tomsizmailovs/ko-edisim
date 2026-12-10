@@ -2266,7 +2266,7 @@ if (currentPage === "mealPlans") {
   onClick={() => deleteMealPlan(plan.id)}
 style={{
   position: "absolute",
-  top: "8px",
+  top: "4px",
   right: "8px",
   width: "28px",
   height: "28px",
@@ -2305,6 +2305,7 @@ style={{
     color: "#000",
     display: "block",
     marginBottom: "6px",
+    lineHeight: "28px",
   }}
 >
   {type}
