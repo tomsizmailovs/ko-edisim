@@ -3404,7 +3404,7 @@ function isInMealPlan(meal) {
   return (
     <div
       style={{
-        maxWidth: "380px",
+        maxWidth: "100%",
         width: "100%",
         boxSizing: "border-box",
         margin: "0 auto",
