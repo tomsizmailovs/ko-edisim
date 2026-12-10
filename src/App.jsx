@@ -2249,7 +2249,7 @@ if (currentPage === "mealPlans") {
  key={plan.id}
  style={{
  minWidth: "90%",
- width: "100%",
+ 
  flexShrink: 0,
  scrollSnapAlign: "center",
  border: "2px solid #000",
