@@ -4363,14 +4363,14 @@ fontSize: "18px",
   onClick={saveMealPlan}
   style={{
     width: "100%",
-    padding: "12px",
+    padding: "10px",
     marginBottom: "16px",
     borderRadius: "12px",
     border: "2px solid #1B5E20",
     backgroundColor: "#4CAF50",
     color: "#fff",
     fontWeight: "bold",
-    fontSize: "16px",
+    fontSize: "14px",
   }}
 >
   💾 Saglabāt ēdienkarti
