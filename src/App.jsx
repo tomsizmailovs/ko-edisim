@@ -2236,20 +2236,23 @@ if (currentPage === "mealPlans") {
 )}
 
 <div
- style={{
- display: "flex",
- overflowX: "auto",
- gap: "12px",
- scrollSnapType: "x mandatory",
- paddingBottom: "8px",
- }}
+  style={{
+    display: "flex",
+    overflowX: "auto",
+    gap: "12px",
+    scrollSnapType: "x mandatory",
+    paddingBottom: "8px",
+    paddingLeft: "10%",
+    paddingRight: "10%",
+    boxSizing: "border-box",
+  }}
 >
+
 {savedMealPlans.map((plan) => (
 <div
  key={plan.id}
  style={{
- minWidth: "90%",
- 
+ minWidth: "80%",
  flexShrink: 0,
  scrollSnapAlign: "center",
  border: "2px solid #000",
