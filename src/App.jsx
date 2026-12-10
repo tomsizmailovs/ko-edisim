@@ -167,7 +167,7 @@ marginRight: "auto",
       );
 
       localStorage.removeItem(
-        "shoppingList"
+        "mealProducts"
       );
 
       localStorage.removeItem(
@@ -181,7 +181,7 @@ marginRight: "auto",
         Deserts: [],
       });
 
-      setShoppingList({
+      setMealProducts({
         vegetables: [],
         fruits: [],
         meatFish: [],
@@ -460,26 +460,20 @@ const [hasSalads, setHasSalads] =
 const [newMealSelectedTags,
   setNewMealSelectedTags] = useState([]);
 
-const [shoppingList, setShoppingList] = useState(() => {
-  const saved = localStorage.getItem("shoppingList");
+const [mealProducts, setMealProducts] = useState(() => {
+ const saved = localStorage.getItem("mealProducts");
 
-  return saved
-    ? JSON.parse(saved)
-    : {
-        vegetables: [],
-        fruits: [],
-        meatFish: [],
-        dairy: [],
-        grains: [],
-      };
+ return saved
+ ? JSON.parse(saved)
+ : {};
 });
 
 useEffect(() => {
-  localStorage.setItem(
-    "shoppingList",
-    JSON.stringify(shoppingList)
-  );
-}, [shoppingList]);
+ localStorage.setItem(
+  "mealProducts",
+  JSON.stringify(mealProducts)
+ );
+}, [mealProducts]);
 
 const [mealPlan, setMealPlan] = useState(() => {
   const saved = localStorage.getItem("mealPlan");
@@ -1020,18 +1014,14 @@ function removeFromMealPlan(mealType, mealName) {
   }));
 }
 
-function addShoppingItem(category) {
-  const item = prompt("Produkts");
-
-  if (!item) return;
-
-  setShoppingList((current) => ({
-    ...current,
-    [category]: [
-      ...current[category],
-      item,
-    ],
-  }));
+function updateMealProducts(
+ mealName,
+ value
+) {
+ setMealProducts(current => ({
+  ...current,
+  [mealName]: value,
+ }));
 }
 
 async function deleteMealPlan(id) {
@@ -1049,92 +1039,6 @@ async function deleteMealPlan(id) {
   }
 
   await loadMealPlans();
-}
-
-function removeShoppingItem(
-  category,
-  index
-) {
-  setShoppingList((current) => ({
-    ...current,
-    [category]: current[
-      category
-    ].filter((_, i) => i !== index),
-  }));
-}
-
-function renderShoppingCategory(
-  title,
-  icon,
-  key
-) {
-  return (
-    <div style={{ marginBottom: "16px" }}>
-      <h4
-        style={{
-          marginBottom: "8px",
-          color: "#000",
-        }}
-      >
-        {icon} {title}
-      </h4>
-
-      {shoppingList[key].map(
-        (item, index) => (
-          <div
-            key={index}
-            style={{
-              display: "flex",
-              justifyContent:
-                "space-between",
-              alignItems: "center",
-              padding: "6px",
-              marginBottom: "4px",
-              borderRadius: "8px",
-              backgroundColor:
-                "#fafafa",
-            }}
-          >
-            <span>{item}</span>
-
-            <button
-              onClick={() =>
-                removeShoppingItem(
-                  key,
-                  index
-                )
-              }
-              style={{
-                border: "none",
-                background:
-                  "transparent",
-                cursor: "pointer",
-              }}
-            >
-              ❌
-            </button>
-          </div>
-        )
-      )}
-
-      <button
-        onClick={() =>
-          addShoppingItem(key)
-        }
-        style={{
-          width: "140px",
-          padding: "6px 12px",
-          borderRadius: "12px",
-          border: "2px solid #7CB342",
-          backgroundColor: "#E8F5E9",
-          fontWeight: "bold",
-          cursor: "pointer",
-        }}
-      >
-        ✚ Pievienot
-      </button>
-    </div>
-  );
 }
 
 async function loadUserDatabases(userId, userEmail) {
@@ -4490,35 +4394,93 @@ fontSize: "18px",
     🛒 Iepirkumu saraksts
   </h3>
 
-  {renderShoppingCategory(
-    "Dārzeņi",
-    "🥦",
-    "vegetables"
-  )}
+{Object.entries(mealPlan)
+ .filter(([, meals]) => meals.length > 0)
+ .map(([mealType, meals]) => (
+  <div key={mealType}>
+   <h4
+    style={{
+     textAlign: "center",
+     color: "#000",
+     marginTop: "12px",
+     marginBottom: "8px",
+    }}
+   >
+    {mealType}
+   </h4>
 
-  {renderShoppingCategory(
-    "Augļi",
-    "🍎",
-    "fruits"
-  )}
+   {meals.map((meal) => (
+    <div
+     key={`${mealType}-${meal.name}`}
+     style={{
+      padding: "6px",
+      marginBottom: "8px",
+      border: "2px solid #FBC02D",
+      borderRadius: "8px",
+      backgroundColor: "#FFF59D",
+     }}
+    >
+     <div
+      style={{
+       fontWeight: "bold",
+       fontSize: "12px",
+       color: "#222",
+       marginBottom: "6px",
+      }}
+     >
+      {meal.name}
+     </div>
 
-  {renderShoppingCategory(
-    "Gaļa / Zivs",
-    "🥩",
-    "meatFish"
-  )}
+     {meal.side && (
+      <div
+       style={{
+        fontSize: "10px",
+        marginBottom: "4px",
+       }}
+      >
+       🍚 {meal.side}
+      </div>
+     )}
 
-  {renderShoppingCategory(
-    "Piena produkti",
-    "🥛",
-    "dairy"
-  )}
+     {meal.salad && (
+      <div
+       style={{
+        fontSize: "10px",
+        marginBottom: "4px",
+       }}
+      >
+       🥗 {meal.salad}
+      </div>
+     )}
 
-  {renderShoppingCategory(
-    "Graudaugi",
-    "🌾",
-    "grains"
-  )}
+     <textarea
+      value={
+       mealProducts[meal.name] || ""
+      }
+      onChange={(e) =>
+       updateMealProducts(
+        meal.name,
+        e.target.value
+       )
+      }
+      placeholder="Produkti šim ēdienam..."
+      rows={3}
+      style={{
+       width: "100%",
+       boxSizing: "border-box",
+       padding: "8px",
+       borderRadius: "8px",
+       border: "1px solid #ccc",
+       fontSize: "14px",
+       resize: "vertical",
+       marginTop: "4px",
+      }}
+     />
+    </div>
+   ))}
+  </div>
+ ))}
+
 </div>
       )}
 
