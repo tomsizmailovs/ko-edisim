@@ -460,6 +460,9 @@ const [hasSalads, setHasSalads] =
 const [newMealSelectedTags,
   setNewMealSelectedTags] = useState([]);
 
+  const [newMealProducts,
+ setNewMealProducts] = useState([]);
+
 const [mealProducts, setMealProducts] =
  useState(() => {
   const saved =
@@ -632,6 +635,7 @@ function resetMealForm() {
   setNewMealImage(null);
   setHasSides(false);
   setHasSalads(false);
+  setNewMealProducts([]);
 }
 
 async function saveMealPlan() {
@@ -818,6 +822,25 @@ database_id: databaseId,
   }
 }
 
+const validProducts =
+ newMealProducts.filter(
+  p => p.trim() !== ""
+ );
+
+if (validProducts.length > 0) {
+ await supabase
+  .from("meal_products")
+  .insert(
+   validProducts.map(
+    product => ({
+     meal_id: data.id,
+     product_name: product,
+     database_id: databaseId,
+    })
+   )
+  );
+}
+
   await loadMeals();
 
 alert("Ēdiens saglabāts!");
@@ -879,6 +902,25 @@ database_id: databaseId,
       .insert(tagRows);
   }
 
+const validProducts =
+ newMealProducts.filter(
+  p => p.trim() !== ""
+ );
+
+if (validProducts.length > 0) {
+ await supabase
+  .from("meal_products")
+  .insert(
+   validProducts.map(
+    product => ({
+     meal_id: data.id,
+     product_name: product,
+     database_id: databaseId,
+    })
+   )
+  );
+}
+
   await loadMeals();
 
   alert("Ēdiens saglabāts!");
@@ -930,6 +972,14 @@ async function updateMeal() {
     .delete()
     .eq("meal_id", existingMeal.id);
 
+    await supabase
+ .from("meal_products")
+ .delete()
+ .eq(
+  "meal_id",
+  existingMeal.id
+ );
+
   if (
     newMealSelectedTags.length > 0
   ) {
@@ -946,6 +996,29 @@ async function updateMeal() {
         )
       );
   }
+
+const validProducts =
+ newMealProducts.filter(
+  p => p.trim() !== ""
+ );
+
+if (validProducts.length > 0) {
+
+ await supabase
+  .from("meal_products")
+  .insert(
+
+   validProducts.map(
+    product => ({
+     meal_id: existingMeal.id,
+     product_name: product,
+     database_id: databaseId
+    })
+   )
+
+  );
+
+}
 
   await loadMeals();
 
@@ -1014,6 +1087,37 @@ function removeFromMealPlan(mealType, mealName) {
       (meal) => meal.name !== mealName
     ),
   }));
+}
+
+function addTemplateProduct() {
+ setNewMealProducts([
+  ...newMealProducts,
+  ""
+ ]);
+}
+
+function updateTemplateProduct(
+ index,
+ value
+) {
+ setNewMealProducts(
+  newMealProducts.map(
+   (product, i) =>
+    i === index
+     ? value
+     : product
+  )
+ );
+}
+
+function removeTemplateProduct(
+ index
+) {
+ setNewMealProducts(
+  newMealProducts.filter(
+   (_, i) => i !== index
+  )
+ );
 }
 
 function addMealProduct(mealName) {
@@ -1261,6 +1365,16 @@ setAllSalads(
 
         hasSides: meal.has_sides,
         hasSalads: meal.has_salads,
+
+        products: mealProductsData
+  ?.filter(
+    product =>
+      product.meal_id === meal.id
+  )
+  .map(
+    product =>
+      product.product_name
+  ) || [],
     })
   );
 
@@ -1433,6 +1547,15 @@ async function createTemplateDatabase() {
     "database_id",
     TEMPLATE_DATABASE_ID
    );
+
+   const { data: mealProductsData } =
+await supabase
+.from("meal_products")
+.select("*")
+.eq(
+ "database_id",
+ databaseId
+);
 
  const { data: sides } =
   await supabase
@@ -1742,6 +1865,10 @@ async function startEditMeal(meal) {
   setHasSalads(
     meal.hasSalads || false
   );
+
+  setNewMealProducts(
+ meal.products || []
+);
 
   setShowEditPopup(true);
 }
@@ -3237,6 +3364,87 @@ filter(
 {hasLunchDinner && <DoubleLine />}
 
 {primaryMealType && (
+ <>
+  <DoubleLine />
+
+  <h3
+   style={{
+    textAlign: "center",
+    color: "#fff",
+    marginBottom: "8px",
+   }}
+  >
+   🛒 Produkti
+  </h3>
+
+  {newMealProducts.map(
+   (product, index) => (
+    <div
+     key={index}
+     style={{
+      display: "flex",
+      gap: "6px",
+      marginBottom: "6px",
+     }}
+    >
+     <input
+      value={product}
+      onChange={(e) =>
+       updateTemplateProduct(
+        index,
+        e.target.value
+       )
+      }
+      placeholder="Produkts"
+      style={{
+       flex: 1,
+       padding: "8px",
+       borderRadius: "8px",
+       border: "2px solid #000",
+       fontSize: "16px",
+      }}
+     />
+
+     <button
+      onClick={() =>
+       removeTemplateProduct(
+        index
+       )
+      }
+      style={{
+       width: "40px",
+       borderRadius: "8px",
+       border:
+        "2px solid #B71C1C",
+       backgroundColor:
+        "#EF5350",
+       color: "#000",
+      }}
+     >
+      ❌
+     </button>
+    </div>
+   )
+  )}
+
+  <button
+   onClick={addTemplateProduct}
+   style={{
+    width: "100%",
+    padding: "8px",
+    borderRadius: "8px",
+    border: "2px solid #1B5E20",
+    backgroundColor: "#A5D6A7",
+    color: "#000",
+    fontWeight: "bold",
+   }}
+  >
+   ➕ Pievienot produktu
+  </button>
+ </>
+)}
+
+{primaryMealType && (
   <div
     style={{
       display: "flex",
@@ -4111,6 +4319,79 @@ onClick={() => {
   </div>
 )}
 
+<DoubleLine color="#000" />
+
+<h3
+ style={{
+  textAlign: "center",
+  color: "#000",
+  marginBottom: "8px",
+ }}
+>
+ 🛒 Produkti
+</h3>
+
+{newMealProducts.map(
+ (product, index) => (
+  <div
+   key={index}
+   style={{
+    display: "flex",
+    gap: "6px",
+    marginBottom: "6px",
+   }}
+  >
+   <input
+    value={product}
+    onChange={(e) =>
+     updateTemplateProduct(
+      index,
+      e.target.value
+     )
+    }
+    placeholder="Produkts"
+    style={{
+     flex: 1,
+     padding: "8px",
+     borderRadius: "8px",
+     border: "2px solid #000",
+     fontSize: "16px",
+    }}
+   />
+
+   <button
+    onClick={() =>
+     removeTemplateProduct(index)
+    }
+    style={{
+     width: "40px",
+     borderRadius: "8px",
+     border: "2px solid #B71C1C",
+     backgroundColor: "#EF5350",
+     color: "#000",
+    }}
+   >
+    ❌
+   </button>
+  </div>
+ )
+)}
+
+<button
+ onClick={addTemplateProduct}
+ style={{
+  width: "100%",
+  padding: "8px",
+  borderRadius: "8px",
+  border: "2px solid #1B5E20",
+  backgroundColor: "#A5D6A7",
+  color: "#000",
+  fontWeight: "bold",
+ }}
+>
+ ➕ Pievienot produktu
+</button>
+
 {newMealTypes.length === 0 ? (
 
  <div
@@ -4213,14 +4494,14 @@ onClick={() => {
   style={{
     width: "100%",
     marginTop: "8px",
-    padding: "14px",
+    padding: "10px",
     borderRadius: "16px",
     border: "2px solid #1B5E20",
     backgroundColor:
       "#4CAF50",
-    color: "#fff",
+    color: "#000",
     fontWeight: "bold",
-    fontSize: "18px",
+    fontSize: "15px",
     cursor: "pointer",
   }}
 >
@@ -4234,27 +4515,17 @@ onClick={() => {
  onClick={deleteMeal}
 
  style={{
-
  width: "100%",
-
  marginTop: "8px",
-
- padding: "14px",
-
+ padding: "10px",
  borderRadius: "16px",
-
  border: "2px solid #B71C1C",
  backgroundColor: "#EF5350",
-
- color: "#fff",
-
+ color: "#000",
  fontWeight: "bold",
-fontSize: "18px",
-
+fontSize: "15px",
  cursor: "pointer",
-
  }}
-
 >
 
  🗑️ Dzēst
@@ -4458,7 +4729,7 @@ fontSize: "18px",
        fontWeight: "bold",
        fontSize: "12px",
        color: "#222",
-       marginBottom: "6px",
+       marginBottom: "2px",
       }}
      >
       {meal.name}
@@ -4468,7 +4739,8 @@ fontSize: "18px",
       <div
        style={{
         fontSize: "10px",
-        marginBottom: "4px",
+        marginBottom: "2px",
+        color: "#000",
        }}
       >
        🍚 {meal.side}
@@ -4479,14 +4751,21 @@ fontSize: "18px",
       <div
        style={{
         fontSize: "10px",
-        marginBottom: "4px",
+        marginBottom: "2px",
+        color: "#000",
        }}
       >
        🥗 {meal.salad}
       </div>
      )}
 {(
- mealProducts[meal.name] || [""]
+ mealProducts[meal.name]
+ ??
+ (
+  meal.products?.length
+   ? meal.products
+   : [""]
+ )
 ).map(
  (product, index) => (
   <div
@@ -4514,7 +4793,7 @@ fontSize: "18px",
      border: "2px solid #000",
      backgroundColor: "#fff",
      color: "#000",
-     fontSize: "14px",
+     fontSize: "16px",
     }}
    />
 
