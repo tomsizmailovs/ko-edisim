@@ -1315,6 +1315,23 @@ const {
     return;
   }
 
+  const {
+ data: mealProductsData,
+ error: mealProductsError
+} =
+ await supabase
+ .from("meal_products")
+ .select("*")
+ .eq(
+  "database_id",
+  databaseId
+ );
+
+if (mealProductsError) {
+ console.log(mealProductsError);
+ return;
+}
+
 const { data: sidesData } =
   await supabase
     .from("meal_sides")
@@ -1547,15 +1564,6 @@ async function createTemplateDatabase() {
     "database_id",
     TEMPLATE_DATABASE_ID
    );
-
-   const { data: mealProductsData } =
-await supabase
-.from("meal_products")
-.select("*")
-.eq(
- "database_id",
- databaseId
-);
 
  const { data: sides } =
   await supabase
