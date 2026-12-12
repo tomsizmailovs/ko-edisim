@@ -1199,33 +1199,33 @@ function removeTemplateProduct(
 }
 
 function addMealProduct(meal) {
- setMealProducts(current => ({
-   ...current,
-   [meal.name]: [
-     ...(current[meal.name] ?? meal.products ?? []),
-     ""
-   ]
- }));
+  setMealProducts(current => ({
+    ...current,
+    [meal.id]: [
+      ...(current[meal.id] ?? meal.products ?? []),
+      ""
+    ]
+  }));
 }
 
 function updateMealProduct(meal, index, value) {
- setMealProducts(current => ({
-   ...current,
-   [meal.name]: (
-     current[meal.name] ?? meal.products ?? [""]
-   ).map((product, i) =>
-     i === index ? value : product
-   )
- }));
+  setMealProducts(current => ({
+    ...current,
+    [meal.id]: (
+      current[meal.id] ?? meal.products ?? [""]
+    ).map((product, i) =>
+      i === index ? value : product
+    )
+  }));
 }
 
 function removeMealProduct(meal, index) {
- setMealProducts(current => ({
-   ...current,
-   [meal.name]: (
-     current[meal.name] ?? meal.products ?? [""]
-   ).filter((_, i) => i !== index)
- }));
+  setMealProducts(current => ({
+    ...current,
+    [meal.id]: (
+      current[meal.id] ?? meal.products ?? [""]
+    ).filter((_, i) => i !== index)
+  }));
 }
 
 async function deleteMealPlan(id) {
@@ -4867,12 +4867,12 @@ fontSize: "15px",
       </div>
      )}
 {(
- mealProducts[meal.name]
+ mealProducts[meal.id]
  ??
  (
-  meal.products?.length
-   ? meal.products
-   : [""]
+ meal.products?.length
+ ? meal.products
+ : [""]
  )
 ).map(
  (product, index) => (
