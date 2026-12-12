@@ -957,14 +957,24 @@ if (validProducts.length > 0) {
 }
 
 async function updateMeal() {
-  const { data: existingMeal }
-    = await supabase
-      .from("meals")
-      .select("*")
-      .eq("name", editingMeal.name)
-      .single();
+ if (!editingMeal?.id) {
+   alert("Kļūda: nav atrasts ēdiena ID");
+   return;
+ }
 
-  if (!existingMeal) return;
+ const { data: existingMeal, error } =
+ await supabase
+ .from("meals")
+ .select("*")
+ .eq("id", editingMeal.id)
+ .eq("database_id", databaseId)
+ .single();
+
+ if (error || !existingMeal) {
+   console.error("Ēdiena ielādes kļūda:", error);
+   alert("Neizdevās atrast rediģējamo ēdienu");
+   return;
+ }
 
   let imageUrl =
     existingMeal.image_url;
@@ -1377,10 +1387,11 @@ setAllSalads(
   )]
 );
 
-  const formattedMeals = mealsData.map(
-    (meal) => ({
-      name: meal.name,
-      types: meal.meal_types || [],
+ const formattedMeals = mealsData.map(
+ (meal) => ({
+ id: meal.id,
+ name: meal.name,
+ types: meal.meal_types || [],
 
       tags: tagsData
         .filter(
