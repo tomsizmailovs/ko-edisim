@@ -1467,6 +1467,40 @@ setAllSalads(
 
 
   setMeals(formattedMeals);
+setMealPlan(currentPlan => {
+  let hasChanges = false;
+
+  const updatedPlan = Object.fromEntries(
+    Object.entries(currentPlan).map(([type, planMeals]) => [
+      type,
+      planMeals.map(planMeal => {
+        const updatedMeal = formattedMeals.find(
+          meal => meal.id === planMeal.id
+        );
+
+        if (!updatedMeal) return planMeal;
+
+        if (
+          planMeal.name === updatedMeal.name &&
+          JSON.stringify(planMeal.products ?? []) ===
+          JSON.stringify(updatedMeal.products ?? [])
+        ) {
+          return planMeal;
+        }
+
+        hasChanges = true;
+
+        return {
+          ...planMeal,
+          name: updatedMeal.name,
+          products: updatedMeal.products,
+        };
+      }),
+    ])
+  );
+
+  return hasChanges ? updatedPlan : currentPlan;
+});  
 }
 
 useEffect(() => {
