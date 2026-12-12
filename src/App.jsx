@@ -957,103 +957,150 @@ if (validProducts.length > 0) {
 }
 
 async function updateMeal() {
- if (!editingMeal?.id) {
-   alert("Kļūda: nav atrasts ēdiena ID");
-   return;
- }
-
- const { data: existingMeal, error } =
- await supabase
- .from("meals")
- .select("*")
- .eq("id", editingMeal.id)
- .eq("database_id", databaseId)
- .single();
-
- if (error || !existingMeal) {
-   console.error("Ēdiena ielādes kļūda:", error);
-   alert("Neizdevās atrast rediģējamo ēdienu");
-   return;
- }
-
-  let imageUrl =
-    existingMeal.image_url;
-
-  if (newMealImage) {
-    imageUrl =
-      await uploadImage(
-        newMealImage
-      );
+  if (!editingMeal?.id || !databaseId) {
+    alert("Kļūda: nav atrasts ēdiens vai datubāze");
+    return;
   }
 
-  await supabase
+  // 1. Pārbaudām ievadītos datus
+  if (!newMealName.trim() || newMealTypes.length === 0) {
+    alert("Norādi ēdiena nosaukumu un ēdienreizi");
+    return;
+  }
+
+  // 2. Atrodam rediģējamo ēdienu
+  const { data: existingMeal, error: findError } =
+    await supabase
+      .from("meals")
+      .select("*")
+      .eq("id", editingMeal.id)
+      .eq("database_id", databaseId)
+      .single();
+
+  if (findError || !existingMeal) {
+    console.error("Ēdiena atrašanas kļūda:", findError);
+    alert("Neizdevās atrast rediģējamo ēdienu");
+    return;
+  }
+
+  // 3. Saglabājam jauno attēlu, ja tas ir mainīts
+  let imageUrl = existingMeal.image_url;
+
+  if (newMealImage) {
+    const uploadedUrl = await uploadImage(newMealImage);
+
+    if (!uploadedUrl) {
+      alert("Neizdevās augšupielādēt attēlu");
+      return;
+    }
+
+    imageUrl = uploadedUrl;
+  }
+
+  // 4. Atjauninām ēdiena pamatinformāciju
+  const { error: mealError } = await supabase
     .from("meals")
     .update({
-      name: newMealName,
+      name: newMealName.trim(),
       meal_types: newMealTypes,
       image_url: imageUrl,
       has_sides: hasSides,
       has_salads: hasSalads,
-      database_id: databaseId,
     })
-    .eq("id", existingMeal.id);
+    .eq("id", existingMeal.id)
+    .eq("database_id", databaseId);
 
-  await supabase
-    .from("meal_tags")
-    .delete()
-    .eq("meal_id", existingMeal.id);
-
-    await supabase
- .from("meal_products")
- .delete()
- .eq(
-  "meal_id",
-  existingMeal.id
- );
-
-  if (
-    newMealSelectedTags.length > 0
-  ) {
-    await supabase
-      .from("meal_tags")
-      .insert(
-        newMealSelectedTags.map(
-          (tag) => ({
-            meal_id:
-              existingMeal.id,
-            tag,
-            database_id: databaseId,
-          })
-        )
-      );
+  if (mealError) {
+    console.error("Ēdiena saglabāšanas kļūda:", mealError);
+    alert("Neizdevās saglabāt ēdienu");
+    return;
   }
 
-const validProducts =
- newMealProducts.filter(
-  p => p.trim() !== ""
- );
+  // 5. Atjauninām filtrus
+  const { error: deleteTagsError } = await supabase
+    .from("meal_tags")
+    .delete()
+    .eq("meal_id", existingMeal.id)
+    .eq("database_id", databaseId);
 
-if (validProducts.length > 0) {
+  if (deleteTagsError) {
+    console.error("Filtru dzēšanas kļūda:", deleteTagsError);
+    alert("Neizdevās atjaunināt filtrus");
+    return;
+  }
 
- await supabase
-  .from("meal_products")
-  .insert(
+  if (newMealSelectedTags.length > 0) {
+    const { error: insertTagsError } = await supabase
+      .from("meal_tags")
+      .insert(
+        newMealSelectedTags.map(tag => ({
+          meal_id: existingMeal.id,
+          tag,
+          database_id: databaseId,
+        }))
+      );
 
-   validProducts.map(
-    product => ({
-     meal_id: existingMeal.id,
-     product_name: product,
-     database_id: databaseId
-    })
-   )
+    if (insertTagsError) {
+      console.error("Filtru saglabāšanas kļūda:", insertTagsError);
+      alert("Neizdevās saglabāt filtrus");
+      return;
+    }
+  }
 
-  );
+  // 6. Sagatavojam produktu sarakstu
+  const validProducts = newMealProducts
+    .map(product => product.trim())
+    .filter(product => product !== "");
 
-}
+  // 7. Dzēšam iepriekšējos receptes produktus
+  const { error: deleteProductsError } = await supabase
+    .from("meal_products")
+    .delete()
+    .eq("meal_id", existingMeal.id)
+    .eq("database_id", databaseId);
 
+  if (deleteProductsError) {
+    console.error(
+      "Produktu dzēšanas kļūda:",
+      deleteProductsError
+    );
+    alert("Neizdevās atjaunināt receptes produktus");
+    return;
+  }
+
+  // 8. Saglabājam jaunos receptes produktus
+  if (validProducts.length > 0) {
+    const { error: insertProductsError } = await supabase
+      .from("meal_products")
+      .insert(
+        validProducts.map(product => ({
+          meal_id: existingMeal.id,
+          product_name: product,
+          database_id: databaseId,
+        }))
+      );
+
+    if (insertProductsError) {
+      console.error(
+        "Produktu saglabāšanas kļūda:",
+        insertProductsError
+      );
+      alert(
+        "Neizdevās saglabāt jaunos produktus. " +
+        "Pārbaudi recepti pirms atkārtotas saglabāšanas."
+      );
+      return;
+    }
+  }
+
+  // 9. Ielādējam atjauninātos ēdienus
   await loadMeals();
 
-resetMealForm();
+  // 10. Aizveram rediģēšanas logu
+  setShowEditPopup(false);
+  resetMealForm();
+
+  alert("Ēdiens veiksmīgi atjaunināts!");
 }
 
 async function deleteMeal() {
@@ -4517,10 +4564,7 @@ onClick={() => {
 {newMealTypes.length > 0 && (
 
 <button
-  onClick={async () => {
-    setShowEditPopup(false);
-    updateMeal();
-  }}
+ onClick={updateMeal}
   style={{
     width: "100%",
     marginTop: "8px",
