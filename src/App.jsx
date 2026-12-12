@@ -89,6 +89,14 @@ const settingsDividerStyle = {
 
 const OWNER_EMAIL = "tomsizmailovs@gmail.com";
 
+function getMealPlanStorageKey(userId, databaseId) {
+  return `mealPlan_${userId}_${databaseId}`;
+}
+
+function getMealProductsStorageKey(userId, databaseId) {
+  return `mealProducts_${userId}_${databaseId}`;
+}
+
 
 export default function App() {
   const galleryInputRef = useRef(null);
