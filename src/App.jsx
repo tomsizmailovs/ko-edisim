@@ -828,17 +828,38 @@ const validProducts =
  );
 
 if (validProducts.length > 0) {
+
+ const { data: savedProducts, error: productsError } =
  await supabase
-  .from("meal_products")
-  .insert(
-   validProducts.map(
-    product => ({
-     meal_id: data.id,
-     product_name: product,
-     database_id: databaseId,
-    })
-   )
-  );
+ .from("meal_products")
+ .insert(
+ validProducts.map(product => ({
+ meal_id: data.id,
+ product_name: product.trim(),
+ database_id: databaseId,
+ }))
+ )
+ .select();
+
+ if (productsError) {
+   console.error(
+     "Produktu saglabāšanas kļūda:",
+     productsError
+   );
+
+   alert(
+     "Ēdiens saglabāts, bet produktus neizdevās saglabāt: " +
+     productsError.message
+   );
+
+   return;
+ }
+
+ console.log(
+   "Veiksmīgi saglabātie produkti:",
+   savedProducts
+ );
+
 }
 
   await loadMeals();
