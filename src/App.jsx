@@ -1141,13 +1141,13 @@ function removeTemplateProduct(
  );
 }
 
-function addMealProduct(mealName) {
+function addMealProduct(meal) {
  setMealProducts(current => ({
-  ...current,
-  [mealName]: [
-   ...(current[mealName] || []),
-   ""
-  ]
+   ...current,
+   [meal.name]: [
+     ...(current[meal.name] ?? meal.products ?? []),
+     ""
+   ]
  }));
 }
 
@@ -4849,7 +4849,7 @@ fontSize: "15px",
 )}
 <button
  onClick={() =>
-  addMealProduct(meal.name)
+ addMealProduct(meal)
  }
  style={{
   width: "100%",
