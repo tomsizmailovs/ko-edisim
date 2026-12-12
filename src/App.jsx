@@ -120,6 +120,7 @@ export default function App() {
   const [showCreateDbPopup,  setShowCreateDbPopup] = useState(false);
   const [newDatabaseName,  setNewDatabaseName] = useState("");
   const [loadingDatabase, setLoadingDatabase] = useState(true);
+  const [localDataReady, setLocalDataReady] = useState(false);
   const [pendingInvites, setPendingInvites] = useState([]);
   const [sentInvites, setSentInvites] =  useState([]);
   const [loadingSession, setLoadingSession] = useState(true);
@@ -465,42 +466,119 @@ const [newMealSelectedTags,
   const [newMealProducts,
  setNewMealProducts] = useState([]);
 
-const [mealProducts, setMealProducts] =
- useState(() => {
-  const saved =
-   localStorage.getItem("mealProducts");
+const [mealProducts, setMealProducts] = useState({});
 
-  return saved
-   ? JSON.parse(saved)
-   : {};
- });
-
-useEffect(() => {
- localStorage.setItem(
-  "mealProducts",
-  JSON.stringify(mealProducts)
- );
-}, [mealProducts]);
-
-const [mealPlan, setMealPlan] = useState(() => {
-  const saved = localStorage.getItem("mealPlan");
-
-  return saved
-    ? JSON.parse(saved)
-    : {
-        Brokastis: [],
-        Pusdienas: [],
-        Vakariņas: [],
-        Deserts: [],
-      };
+const [mealPlan, setMealPlan] = useState({
+  Brokastis: [],
+  Pusdienas: [],
+  Vakariņas: [],
+  Deserts: [],
 });
 
+// Atceramies, kuram lietotājam un datubāzei dati ielādēti
+const loadedStorageKeyRef = useRef(null);
+
+// Ielādējam konkrētā lietotāja un datubāzes datus
 useEffect(() => {
+  const userId = session?.user?.id;
+
+  if (!userId || !databaseId) {
+    loadedStorageKeyRef.current = null;
+    setLocalDataReady(false);
+
+    setMealPlan({
+      Brokastis: [],
+      Pusdienas: [],
+      Vakariņas: [],
+      Deserts: [],
+    });
+
+    setMealProducts({});
+    return;
+  }
+
+  const planKey = getMealPlanStorageKey(userId, databaseId);
+  const productsKey = getMealProductsStorageKey(userId, databaseId);
+
+  // Apturam saglabāšanu, kamēr ielādējam citus datus
+  loadedStorageKeyRef.current = null;
+  setLocalDataReady(false);
+
+  let savedPlan;
+  let savedProducts;
+
+  try {
+    savedPlan = JSON.parse(localStorage.getItem(planKey) || "null");
+    savedProducts = JSON.parse(localStorage.getItem(productsKey) || "null");
+  } catch (error) {
+    console.error("Lokālo datu ielādes kļūda:", error);
+  }
+
+  setMealPlan(
+    savedPlan &&
+    typeof savedPlan === "object" &&
+    !Array.isArray(savedPlan)
+      ? {
+          Brokastis: [],
+          Pusdienas: [],
+          Vakariņas: [],
+          Deserts: [],
+          ...savedPlan,
+        }
+      : {
+          Brokastis: [],
+          Pusdienas: [],
+          Vakariņas: [],
+          Deserts: [],
+        }
+  );
+
+  setMealProducts(
+    savedProducts &&
+    typeof savedProducts === "object" &&
+    !Array.isArray(savedProducts)
+      ? savedProducts
+      : {}
+  );
+
+  loadedStorageKeyRef.current = `${userId}_${databaseId}`;
+  setLocalDataReady(true);
+
+}, [session?.user?.id, databaseId]);
+
+// Saglabājam aktīvo ēdienkarti
+useEffect(() => {
+  const userId = session?.user?.id;
+
+  if (!userId || !databaseId || !localDataReady) return;
+
+  const storageKey = `${userId}_${databaseId}`;
+
+  if (loadedStorageKeyRef.current !== storageKey) return;
+
   localStorage.setItem(
-    "mealPlan",
+    getMealPlanStorageKey(userId, databaseId),
     JSON.stringify(mealPlan)
   );
-}, [mealPlan]);
+
+}, [mealPlan, session?.user?.id, databaseId, localDataReady]);
+
+// Saglabājam individuālos iepirkumu saraksta produktus
+useEffect(() => {
+  const userId = session?.user?.id;
+
+  if (!userId || !databaseId || !localDataReady) return;
+
+  const storageKey = `${userId}_${databaseId}`;
+
+  if (loadedStorageKeyRef.current !== storageKey) return;
+
+  localStorage.setItem(
+    getMealProductsStorageKey(userId, databaseId),
+    JSON.stringify(mealProducts)
+  );
+
+}, [mealProducts, session?.user?.id, databaseId, localDataReady]);
 
 function toggleTag(tag) {
   if (selectedTags.includes(tag)) {
