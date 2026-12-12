@@ -1159,12 +1159,38 @@ function addToMealPlan(meal) {
 }
 
 function removeFromMealPlan(mealType, mealName) {
-  setMealPlan((current) => ({
-    ...current,
-    [mealType]: current[mealType].filter(
-      (meal) => meal.name !== mealName
-    ),
-  }));
+
+  const removedMeal = mealPlan[mealType]?.find(
+    meal => meal.name === mealName
+  );
+
+  if (!removedMeal) return;
+
+  const updatedPlan = {
+    ...mealPlan,
+    [mealType]: mealPlan[mealType].filter(
+      meal => meal.id !== removedMeal.id
+    )
+  };
+
+  setMealPlan(updatedPlan);
+
+  // Pārbaudām, vai ēdiens vēl ir citā ēdienreizē
+  const stillInPlan = Object.values(updatedPlan)
+    .flat()
+    .some(meal => meal.id === removedMeal.id);
+
+  // Ja ēdiena vairs nav ēdienkartē,
+  // izdzēšam tā individuālos produktus
+  if (!stillInPlan) {
+    setMealProducts(current => {
+      const updated = { ...current };
+
+      delete updated[removedMeal.id];
+
+      return updated;
+    });
+  }
 }
 
 function addTemplateProduct() {
