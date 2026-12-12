@@ -181,13 +181,7 @@ marginRight: "auto",
         Deserts: [],
       });
 
-      setMealProducts({
-        vegetables: [],
-        fruits: [],
-        meatFish: [],
-        dairy: [],
-        grains: [],
-      });
+     setMealProducts({});
 
       setMealType("");
       setSelectedTags([]);
