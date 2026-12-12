@@ -1151,33 +1151,23 @@ function addMealProduct(meal) {
  }));
 }
 
-function updateMealProduct(
- mealName,
- index,
- value
-) {
+function updateMealProduct(meal, index, value) {
  setMealProducts(current => ({
-  ...current,
-  [mealName]:
-   (current[mealName] || []).map(
-    (product, i) =>
-     i === index
-      ? value
-      : product
+   ...current,
+   [meal.name]: (
+     current[meal.name] ?? meal.products ?? [""]
+   ).map((product, i) =>
+     i === index ? value : product
    )
  }));
 }
 
-function removeMealProduct(
- mealName,
- index
-) {
+function removeMealProduct(meal, index) {
  setMealProducts(current => ({
-  ...current,
-  [mealName]:
-   (current[mealName] || []).filter(
-    (_, i) => i !== index
-   )
+   ...current,
+   [meal.name]: (
+     current[meal.name] ?? meal.products ?? [""]
+   ).filter((_, i) => i !== index)
  }));
 }
 
@@ -4806,14 +4796,14 @@ fontSize: "15px",
    }}
   >
    <input
-    value={product}
-    onChange={(e) =>
-     updateMealProduct(
-      meal.name,
-      index,
-      e.target.value
-     )
-    }
+ value={product}
+ onChange={(e) =>
+ updateMealProduct(
+ meal,
+ index,
+ e.target.value
+ )
+ }
     placeholder="Produkts"
     style={{
      flex: 1,
@@ -4827,12 +4817,12 @@ fontSize: "15px",
    />
 
    <button
-    onClick={() =>
-     removeMealProduct(
-      meal.name,
-      index
-     )
-    }
+ onClick={() =>
+ removeMealProduct(
+ meal,
+ index
+ )
+ }
     style={{
      width: "36px",
      borderRadius: "8px",
