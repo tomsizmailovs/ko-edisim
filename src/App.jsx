@@ -171,17 +171,17 @@ marginRight: "auto",
       )
     ) {
 
-      localStorage.removeItem(
-        "mealPlan"
-      );
+if (session?.user?.id && databaseId) {
+  localStorage.removeItem(
+    getMealPlanStorageKey(session.user.id, databaseId)
+  );
 
-      localStorage.removeItem(
-        "mealProducts"
-      );
+  localStorage.removeItem(
+    getMealProductsStorageKey(session.user.id, databaseId)
+  );
+}
 
-      localStorage.removeItem(
-        "uiState"
-      );
+localStorage.removeItem("uiState");
 
       setMealPlan({
         Brokastis: [],
@@ -2498,10 +2498,6 @@ if (currentPage === "mealPlans") {
 
 <div style={{ height: "10px" }} />
 
-<h1 style={pageTitleStyle}>
-Ēdienkartes
-</h1>
-
 {savedMealPlans.length === 0 && (
   <p
     style={{
@@ -2657,11 +2653,6 @@ if (currentPage === "settings") {
 
 <div style={{ height: "10px" }} />
 
-<h1
-        style={pageTitleStyle}>
-        Iestatījumi
-      </h1>
-
      <div
   style={{
     border: "2px solid #000",
@@ -2808,12 +2799,6 @@ if (currentPage === "addMeal") {
    <TopNavigation />
 
 <div style={{ height: "10px" }} />
-
-<h1 style={pageTitleStyle}>
-  {editingMeal
-    ? "Rediģēt ēdienu"
-    : "Jauns ēdiens"}
-</h1>
 
       <div
   style={{
@@ -3582,17 +3567,16 @@ filter(
 
 {primaryMealType && (
  <>
-  <DoubleLine />
-
-  <h3
-   style={{
-    textAlign: "center",
-    color: "#fff",
-    marginBottom: "8px",
-   }}
-  >
-   🛒 Produkti
-  </h3>
+ <h3
+ style={{
+ textAlign: "center",
+ color: "#fff",
+ marginTop: "8px",
+ marginBottom: "8px",
+ }}
+ >
+ 🛒 Produkti
+ </h3>
 
   {newMealProducts.map(
    (product, index) => (
@@ -3614,13 +3598,16 @@ filter(
       }
       placeholder="Produkts"
       style={{
-       flex: 1,
-       padding: "8px",
-       borderRadius: "8px",
-       border: "2px solid #000",
-       fontSize: "16px",
-      }}
-     />
+ flex: 1,
+ minWidth: 0,
+ padding: "8px",
+ borderRadius: "8px",
+ border: "2px solid #fff",
+ backgroundColor: "#fff",
+ color: "#000",
+ fontSize: "16px",
+ }}
+/>
 
      <button
       onClick={() =>
@@ -3656,18 +3643,18 @@ filter(
     fontWeight: "bold",
    }}
   >
-   ➕ Pievienot produktu
-  </button>
+ ➕ Pievienot produktu
+ </button>
+ <DoubleLine />
  </>
 )}
-
 {primaryMealType && (
-  <div
-    style={{
-      display: "flex",
-      justifyContent: "center",
-      marginTop: 0,
-    }}
+ <div
+ style={{
+ display: "flex",
+ justifyContent: "center",
+ marginTop: 0,
+ }}
   >
 
     <button
@@ -3778,10 +3765,6 @@ function isInMealPlan(meal) {
 <TopNavigation />
 
 <div style={{ height: "10px" }} />
-
-<h1 style={pageTitleStyle}>
-  Ko ēdīsim?
-</h1>
 
 <div
   style={{
@@ -4482,7 +4465,7 @@ onClick={() => {
       display: "grid",
       gridTemplateColumns: "1fr 1fr",
       gap: "8px",
-      marginTop: "12px",
+      marginTop: "4px",
     }}
   >
 
@@ -4537,16 +4520,17 @@ onClick={() => {
 )}
 
 <DoubleLine color="#000" />
-
 <h3
  style={{
-  textAlign: "center",
-  color: "#000",
-  marginBottom: "8px",
+ textAlign: "center",
+ color: "#000",
+ marginTop: "4px",
+ marginBottom: "8px",
  }}
->
+ >
  🛒 Produkti
 </h3>
+
 
 {newMealProducts.map(
  (product, index) => (
@@ -4558,23 +4542,26 @@ onClick={() => {
     marginBottom: "6px",
    }}
   >
-   <input
-    value={product}
-    onChange={(e) =>
-     updateTemplateProduct(
-      index,
-      e.target.value
-     )
-    }
-    placeholder="Produkts"
-    style={{
-     flex: 1,
-     padding: "8px",
-     borderRadius: "8px",
-     border: "2px solid #000",
-     fontSize: "16px",
-    }}
-   />
+<input
+ value={product}
+ onChange={(e) =>
+ updateTemplateProduct(
+ index,
+ e.target.value
+ )
+ }
+ placeholder="Produkts"
+ style={{
+ flex: 1,
+ minWidth: 0,
+ padding: "8px",
+ borderRadius: "8px",
+ border: "2px solid #000",
+ backgroundColor: "#fff",
+ color: "#000",
+ fontSize: "16px",
+ }}
+/>
 
    <button
     onClick={() =>
