@@ -25,22 +25,30 @@ const navigationItems = [
 ];
 
 const mealTypes = [
-  {
-    value: "Brokastis",
-    label: "🍳 Brokastis",
-  },
-  {
-    value: "Pusdienas",
-    label: "🍝 Pusdienas",
-  },
-  {
-    value: "Vakariņas",
-    label: "🥩 Vakariņas",
-  },
-  {
-    value: "Deserts",
-    label: "🍰 Deserts",
-  },
+ {
+   value: "Brokastis",
+   label: "🍳 Brokastis",
+ },
+ {
+   value: "Pusdienas",
+   label: "🍝 Pusdienas",
+ },
+ {
+   value: "Vakariņas",
+   label: "🥩 Vakariņas",
+ },
+ {
+   value: "Deserts",
+   label: "🍰 Deserts",
+ },
+ {
+   value: "Ciemiņi",
+   label: "🎉 Ciemiņi",
+ },
+ {
+   value: "Cits",
+   label: "🍽️ Cits",
+ },
 ];
 
 const addMealCards = [
@@ -77,8 +85,9 @@ const filterGroups = {
     ["Vista", "Cūka", "Liellops", "Zivs"],
   ],
 
-  Deserts: [
-  ],
+   Deserts: [],
+ Ciemiņi: [],
+ Cits: [],
 };
 
 const settingsDividerStyle = {
@@ -184,11 +193,13 @@ if (session?.user?.id && databaseId) {
 localStorage.removeItem("uiState");
 
       setMealPlan({
-        Brokastis: [],
-        Pusdienas: [],
-        Vakariņas: [],
-        Deserts: [],
-      });
+ Brokastis: [],
+ Pusdienas: [],
+ Vakariņas: [],
+ Deserts: [],
+ Ciemiņi: [],
+ Cits: [],
+});
 
      setMealProducts({});
 
@@ -469,11 +480,14 @@ const [newMealSelectedTags,
 const [mealProducts, setMealProducts] = useState({});
 
 const [mealPlan, setMealPlan] = useState({
-  Brokastis: [],
-  Pusdienas: [],
-  Vakariņas: [],
-  Deserts: [],
+ Brokastis: [],
+ Pusdienas: [],
+ Vakariņas: [],
+ Deserts: [],
+ Ciemiņi: [],
+ Cits: [],
 });
+
 
 // Atceramies, kuram lietotājam un datubāzei dati ielādēti
 const loadedStorageKeyRef = useRef(null);
@@ -486,12 +500,14 @@ useEffect(() => {
     loadedStorageKeyRef.current = null;
     setLocalDataReady(false);
 
-    setMealPlan({
-      Brokastis: [],
-      Pusdienas: [],
-      Vakariņas: [],
-      Deserts: [],
-    });
+     setMealPlan({
+   Brokastis: [],
+   Pusdienas: [],
+   Vakariņas: [],
+   Deserts: [],
+   Ciemiņi: [],
+   Cits: [],
+ });
 
     setMealProducts({});
     return;
@@ -514,24 +530,28 @@ useEffect(() => {
     console.error("Lokālo datu ielādes kļūda:", error);
   }
 
-  setMealPlan(
-    savedPlan &&
-    typeof savedPlan === "object" &&
-    !Array.isArray(savedPlan)
-      ? {
-          Brokastis: [],
-          Pusdienas: [],
-          Vakariņas: [],
-          Deserts: [],
-          ...savedPlan,
-        }
-      : {
-          Brokastis: [],
-          Pusdienas: [],
-          Vakariņas: [],
-          Deserts: [],
-        }
-  );
+   setMealPlan(
+   savedPlan &&
+   typeof savedPlan === "object" &&
+   !Array.isArray(savedPlan)
+   ? {
+       Brokastis: [],
+       Pusdienas: [],
+       Vakariņas: [],
+       Deserts: [],
+       Ciemiņi: [],
+       Cits: [],
+       ...savedPlan,
+     }
+   : {
+       Brokastis: [],
+       Pusdienas: [],
+       Vakariņas: [],
+       Deserts: [],
+       Ciemiņi: [],
+       Cits: [],
+     }
+ );
 
   setMealProducts(
     savedProducts &&
@@ -1240,37 +1260,41 @@ function addToMealPlan(meal) {
 
 function removeFromMealPlan(mealType, mealName) {
 
-  const removedMeal = mealPlan[mealType]?.find(
-    meal => meal.name === mealName
-  );
+ const confirmed = window.confirm(
+   "Izņemt ēdienu no ēdienkartes?"
+ );
 
-  if (!removedMeal) return;
+ if (!confirmed) return;
 
-  const updatedPlan = {
-    ...mealPlan,
-    [mealType]: mealPlan[mealType].filter(
-      meal => meal.id !== removedMeal.id
-    )
-  };
+ const removedMeal = mealPlan[mealType]?.find(
+   meal => meal.name === mealName
+ );
 
-  setMealPlan(updatedPlan);
+ if (!removedMeal) return;
 
-  // Pārbaudām, vai ēdiens vēl ir citā ēdienreizē
-  const stillInPlan = Object.values(updatedPlan)
-    .flat()
-    .some(meal => meal.id === removedMeal.id);
+ const updatedPlan = {
+   ...mealPlan,
+   [mealType]: mealPlan[mealType].filter(
+     meal => meal.id !== removedMeal.id
+   )
+ };
 
-  // Ja ēdiena vairs nav ēdienkartē,
-  // izdzēšam tā individuālos produktus
-  if (!stillInPlan) {
-    setMealProducts(current => {
-      const updated = { ...current };
+ setMealPlan(updatedPlan);
 
-      delete updated[removedMeal.id];
+ // Pārbaudām, vai ēdiens vēl ir citā ēdienreizē
+ const stillInPlan = Object.values(updatedPlan)
+   .flat()
+   .some(meal => meal.id === removedMeal.id);
 
-      return updated;
-    });
-  }
+ // Ja ēdiena vairs nav ēdienkartē,
+ // izdzēšam tā individuālos produktus
+ if (!stillInPlan) {
+   setMealProducts(current => {
+     const updated = { ...current };
+     delete updated[removedMeal.id];
+     return updated;
+   });
+ }
 }
 
 function addTemplateProduct() {
@@ -4805,10 +4829,12 @@ fontSize: "15px",
   }}
 >
   {mealType === "Brokastis" && "🍳 "}
-  {mealType === "Pusdienas" && "🍝 "}
-  {mealType === "Vakariņas" && "🥩 "}
-  {mealType === "Deserts" && "🍰 "}
-  {mealType}
+{mealType === "Pusdienas" && "🍝 "}
+{mealType === "Vakariņas" && "🥩 "}
+{mealType === "Deserts" && "🍰 "}
+{mealType === "Ciemiņi" && "🎉 "}
+{mealType === "Cits" && "🍽️ "}
+{mealType}
 </h4>
 
           {meals.map((meal) => (
