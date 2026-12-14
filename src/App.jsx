@@ -2915,7 +2915,7 @@ if (card.value === "addSalad") {
     borderRadius: "12px",
     border: "none",
     backgroundColor: "#4CAF50",
-    color: "#fff",
+    color: "#000",
     fontWeight: "bold",
     cursor: "pointer",
   }}
@@ -3105,7 +3105,7 @@ if (card.value === "addSalad") {
           borderRadius: "12px",
           border: "none",
           backgroundColor: "#4CAF50",
-          color: "#fff",
+          color: "#000",
           fontWeight: "bold",
           cursor: "pointer",
         }}
@@ -4776,7 +4776,7 @@ fontSize: "15px",
     borderRadius: "12px",
     border: "2px solid #1B5E20",
     backgroundColor: "#4CAF50",
-    color: "#fff",
+    color: "#000",
     fontWeight: "bold",
     fontSize: "14px",
   }}
