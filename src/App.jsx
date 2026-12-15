@@ -1761,7 +1761,31 @@ useEffect(() => {
    return;
  }
 
+ // Sākotnēji ielādējam produktus
  loadShoppingItems();
+
+ // Pieslēdzam reāllaika sinhronizāciju
+ const channel = supabase
+   .channel(`shopping_items_${databaseId}`)
+   .on(
+     "postgres_changes",
+     {
+       event: "*",
+       schema: "public",
+       table: "shopping_items",
+       filter: `database_id=eq.${databaseId}`,
+     },
+     () => {
+       loadShoppingItems();
+     }
+   )
+   .subscribe();
+
+ // Atvienojam kanālu, kad mainās datubāze
+ // vai komponents tiek aizvērts
+ return () => {
+   supabase.removeChannel(channel);
+ };
 }, [databaseId]);
 
 useEffect(() => {
