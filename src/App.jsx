@@ -98,6 +98,13 @@ const settingsDividerStyle = {
 
 const OWNER_EMAIL = "tomsizmailovs@gmail.com";
 
+function capitalizeFirst(text) {
+ if (!text) return text;
+
+ return text.charAt(0).toLocaleUpperCase("lv-LV") +
+        text.slice(1);
+}
+
 function getMealPlanStorageKey(userId, databaseId) {
   return `mealPlan_${userId}_${databaseId}`;
 }
@@ -110,6 +117,11 @@ function getMealProductsStorageKey(userId, databaseId) {
 export default function App() {
   const galleryInputRef = useRef(null);
   const longPressRef = useRef(null);
+  useEffect(() => {
+ return () => {
+   clearTimeout(longPressRef.current);
+ };
+}, []);
   const editTextareaRef = useRef(null);
   const [mealType, setMealType] = useState("");
   const [selectedTags, setSelectedTags] = useState([]);
@@ -1312,8 +1324,9 @@ function updateTemplateProduct(
   newMealProducts.map(
    (product, i) =>
     i === index
-     ? value
-     : product
+ ? capitalizeFirst(value)
+ : product
+
   )
  );
 }
@@ -1344,7 +1357,9 @@ function updateMealProduct(meal, index, value) {
     [meal.id]: (
       current[meal.id] ?? meal.products ?? [""]
     ).map((product, i) =>
-      i === index ? value : product
+      i === index
+ ? capitalizeFirst(value)
+ : product
     )
   }));
 }
@@ -1968,7 +1983,7 @@ await supabase
   .from("meal_sides")
   .insert([
     {
-      side_name: sideName,
+      side_name: capitalizeFirst(sideName),
       database_id: databaseId,
     },
   ]);
@@ -2029,7 +2044,7 @@ async function renameSide(oldName) {
   await supabase
     .from("meal_sides")
     .update({
-      side_name: newName,
+      side_name: capitalizeFirst(newName),
     })
     .eq("side_name", oldName);
 
@@ -2060,7 +2075,7 @@ async function renameSalad(oldName) {
   await supabase
     .from("meal_salads")
     .update({
-      salad_name: newName,
+      salad_name: capitalizeFirst(newName),
     })
     .eq("salad_name", oldName);
 
@@ -2080,7 +2095,7 @@ await supabase
   .from("meal_salads")
   .insert([
     {
-      salad_name: saladName,
+      salad_name: capitalizeFirst(saladName),
       database_id: databaseId,
     },
   ]);
@@ -2468,10 +2483,10 @@ if (
    <input
     value={newDatabaseName}
     onChange={(e) =>
-     setNewDatabaseName(
-      e.target.value
-     )
-    }
+ setNewDatabaseName(
+   capitalizeFirst(e.target.value)
+ )
+}
     placeholder="Datubāzes nosaukums"
     style={{
      width: "100%",
@@ -2956,8 +2971,29 @@ if (card.value === "addSalad") {
 >
   {allSides.map((side) => (
     <div
-  key={side}
-  style={{
+ key={side}
+ onTouchStart={() => {
+   clearTimeout(longPressRef.current);
+
+   longPressRef.current = setTimeout(() => {
+     setSelectedSideItem(side);
+   }, 1200);
+ }}
+ onTouchEnd={() => {
+   clearTimeout(longPressRef.current);
+ }}
+ onTouchMove={() => {
+   clearTimeout(longPressRef.current);
+ }}
+ onTouchCancel={() => {
+   clearTimeout(longPressRef.current);
+ }}
+ onContextMenu={(e) => {
+   e.preventDefault();
+   clearTimeout(longPressRef.current);
+   setSelectedSideItem(side);
+ }}
+ style={{
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
@@ -2968,6 +3004,11 @@ if (card.value === "addSalad") {
     fontSize: "13px",
     color: "#000",
     position: "relative",
+    userSelect: "none",
+WebkitUserSelect: "none",
+WebkitTouchCallout: "none",
+touchAction: "pan-y",
+cursor: "pointer",
   }}
 >
       <span
@@ -2978,23 +3019,6 @@ if (card.value === "addSalad") {
 >
   {side}
 </span>
-
-      <button
-        onClick={() =>
-          setSelectedSideItem(side)
-        }
-        style={{
-          border: "none",
-          background: "transparent",
-          color: "#2E7D32",
-          fontSize: "22px",
-          fontWeight: "bold",
-          lineHeight: "1",
-          cursor: "pointer",
-        }}
-        >
-⋮
-        </button>
     </div>
   ))}
   </div>
@@ -3147,8 +3171,29 @@ if (card.value === "addSalad") {
       >
         {allSalads.map((salad) => (
           <div
-            key={salad}
-            style={{
+ key={salad}
+ onTouchStart={() => {
+   clearTimeout(longPressRef.current);
+
+   longPressRef.current = setTimeout(() => {
+     setSelectedSaladItem(salad);
+   }, 1200);
+ }}
+ onTouchEnd={() => {
+   clearTimeout(longPressRef.current);
+ }}
+ onTouchMove={() => {
+   clearTimeout(longPressRef.current);
+ }}
+ onTouchCancel={() => {
+   clearTimeout(longPressRef.current);
+ }}
+ onContextMenu={(e) => {
+   e.preventDefault();
+   clearTimeout(longPressRef.current);
+   setSelectedSaladItem(salad);
+ }}
+ style={{
               display: "flex",
     justifyContent: "center",
     alignItems: "center",
@@ -3159,6 +3204,11 @@ if (card.value === "addSalad") {
     fontSize: "13px",
     color: "#000",
     position: "relative",
+    userSelect: "none",
+WebkitUserSelect: "none",
+WebkitTouchCallout: "none",
+touchAction: "pan-y",
+cursor: "pointer",
             }}
           >
             <span
@@ -3169,25 +3219,6 @@ if (card.value === "addSalad") {
             >
               {salad}
             </span>
-
-            <button
-              onClick={() =>
-                setSelectedSaladItem(
-                  salad
-                )
-              }
-              style={{
-                border: "none",
-          background: "transparent",
-          color: "#2E7D32",
-          fontSize: "22px",
-          fontWeight: "bold",
-          lineHeight: "1",
-          cursor: "pointer",
-              }}
-            >
-              ⋮
-            </button>
           </div>
         ))}
       </div>
@@ -3392,9 +3423,11 @@ newMealSelectedTags.length === 0 && (
 <textarea
   placeholder="Ēdiena nosaukums"
   value={newMealName}
-  onChange={(e) =>
-    setNewMealName(e.target.value)
-  }
+onChange={(e) =>
+ setNewMealName(
+   capitalizeFirst(e.target.value)
+ )
+}
   rows={1}
   style={{
     width: "90%",
@@ -4297,8 +4330,10 @@ onClick={() => {
   ref={editTextareaRef}
   value={newMealName}
   onChange={(e) =>
-    setNewMealName(e.target.value)
-  }
+ setNewMealName(
+   capitalizeFirst(e.target.value)
+ )
+}
   rows={1}
   style={{
     width: "100%",
@@ -5003,26 +5038,41 @@ fontSize: "15px",
     marginBottom: "6px",
    }}
   >
-   <input
- value={product}
- onChange={(e) =>
- updateMealProduct(
- meal,
- index,
- e.target.value
- )
- }
-    placeholder="Produkts"
-    style={{
-     flex: 1,
-     padding: "8px",
+   <div
+ style={{
+   flex: 1,
+   minWidth: 0,
+   height: "34px",
+   overflow: "hidden",
+   borderRadius: "8px",
+ }}
+>
+ <input
+   value={product}
+   onChange={(e) =>
+     updateMealProduct(
+       meal,
+       index,
+       e.target.value
+     )
+   }
+   placeholder="Produkts"
+   autoCapitalize="sentences"
+   style={{
+     width: "111.11%",
+     height: "37.78px",
+     padding: "6px 8px",
+     boxSizing: "border-box",
      borderRadius: "8px",
      border: "2px solid #000",
      backgroundColor: "#fff",
      color: "#000",
      fontSize: "16px",
-    }}
-   />
+     transform: "scale(0.9)",
+     transformOrigin: "top left",
+   }}
+ />
+</div>
 
    <button
  onClick={() =>
