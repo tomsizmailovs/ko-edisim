@@ -47,7 +47,7 @@ const mealTypes = [
  },
  {
    value: "Cits",
-   label: "🍽️ Cits",
+   label: "🛍️ Cits",
  },
 ];
 
@@ -127,8 +127,8 @@ export default function App() {
   const [selectedTags, setSelectedTags] = useState([]);
   const [meals,setMeals] = useState([]);
   const [selectedMeal, setSelectedMeal] = useState(null);
-  const [selectedSide, setSelectedSide] = useState("");
-  const [selectedSalad, setSelectedSalad] = useState("");
+  const [selectedSide, setSelectedSide] = useState([]);
+const [selectedSalad, setSelectedSalad] = useState([]);
   const [currentPage, setCurrentPage] = useState("mealPlans");
   const [newMealName, setNewMealName] = useState("");
   const [editingMeal, setEditingMeal] = useState(null);
@@ -2649,17 +2649,27 @@ style={{
    {meal.name}
   </div>
 
-  {meal.side && (
-   <div style={{ fontSize: "9px" }}>
-    🍚 {meal.side}
-   </div>
-  )}
+  {meal.side &&
+ (Array.isArray(meal.side)
+   ? meal.side.length > 0
+   : Boolean(meal.side)) && (
+ <div style={{ fontSize: "9px" }}>
+   🍚 {Array.isArray(meal.side)
+     ? meal.side.join(", ")
+     : meal.side}
+ </div>
+)}
 
-  {meal.salad && (
-   <div style={{ fontSize: "9px" }}>
-    🥗 {meal.salad}
-   </div>
-  )}
+  {meal.salad &&
+ (Array.isArray(meal.salad)
+   ? meal.salad.length > 0
+   : Boolean(meal.salad)) && (
+ <div style={{ fontSize: "9px" }}>
+   🥗 {Array.isArray(meal.salad)
+     ? meal.salad.join(", ")
+     : meal.salad}
+ </div>
+)}
 
  </div>
 
@@ -4082,10 +4092,10 @@ onClick={() => {
 {selectedMeal && (
   <div
     onClick={() => {
-      setSelectedMeal(null);
-      setSelectedSide("");
-      setSelectedSalad("");
-    }}
+ setSelectedMeal(null);
+ setSelectedSide([]);
+ setSelectedSalad([]);
+}}
   style={{
       position: "fixed",
       inset: 0,
@@ -4161,21 +4171,21 @@ onClick={() => {
   {allSides.map((side) => (
     <div
       key={side}
-      onClick={() =>
-        setSelectedSide(
-          selectedSide === side
-          ? ""
-          : side
-        )
-      }
+      onClick={() => {
+ setSelectedSide(current =>
+   current.includes(side)
+     ? current.filter(item => item !== side)
+     : [...current, side]
+ );
+}}
 style={{
   padding: "4px 6px",
   borderRadius: "10px",
-  border: selectedSide === side
+  border: selectedSide.includes(side)
     ? "2px solid #2E7D32"
     : "2px solid #ddd",
   backgroundColor:
-    selectedSide === side
+ selectedSide.includes(side)
       ? "#A5D6A7"
       : "#fafafa",
   cursor: "pointer",
@@ -4216,21 +4226,21 @@ style={{
   {allSalads.map((salad) => (
     <div
       key={salad}
-      onClick={() =>
-        setSelectedSalad(
-          selectedSalad === salad
-        ? ""
-        : salad
-      )
-      }
+      onClick={() => {
+ setSelectedSalad(current =>
+   current.includes(salad)
+     ? current.filter(item => item !== salad)
+     : [...current, salad]
+ );
+}}
       style={{
   padding: "4px 6px",
   borderRadius: "10px",
-  border: selectedSalad === salad
+  border: selectedSalad.includes(salad)
     ? "2px solid #2E7D32"
     : "2px solid #ddd",
   backgroundColor:
-    selectedSalad === salad
+ selectedSalad.includes(salad)
       ? "#A5D6A7"
       : "#fafafa",
   cursor: "pointer",
@@ -4251,16 +4261,16 @@ style={{
 
       <button
 onClick={() => {
-  addToMealPlan({
-    ...selectedMeal,
-    selectedMealType: mealType,
-    side: selectedSide,
-    salad: selectedSalad,
-  });
+ addToMealPlan({
+   ...selectedMeal,
+   selectedMealType: mealType,
+   side: selectedSide,
+   salad: selectedSalad,
+ });
 
-  setSelectedMeal(null);
-  setSelectedSide("");
-  setSelectedSalad("");
+ setSelectedMeal(null);
+ setSelectedSide([]);
+ setSelectedSalad([]);
 }}
 style={{
     width: "100%",
@@ -4868,7 +4878,7 @@ fontSize: "15px",
 {mealType === "Vakariņas" && "🥩 "}
 {mealType === "Deserts" && "🍰 "}
 {mealType === "Ciemiņi" && "🎉 "}
-{mealType === "Cits" && "🍽️ "}
+{mealType === "Cits" && "🛍️ "}
 {mealType}
 </h4>
 
@@ -4901,25 +4911,35 @@ fontSize: "15px",
   {meal.name}
 </div>
 
-{meal.side && (
-  <div
-    style={{
-      fontSize: "10px",
-      marginTop: "2px",
-    }}
-  >
-    🍚 {meal.side}
-  </div>
+{meal.side &&
+ (Array.isArray(meal.side)
+   ? meal.side.length > 0
+   : Boolean(meal.side)) && (
+ <div
+   style={{
+     fontSize: "10px",
+     marginTop: "2px",
+   }}
+ >
+   🍚 {Array.isArray(meal.side)
+     ? meal.side.join(", ")
+     : meal.side}
+ </div>
 )}
 
-{meal.salad && (
-  <div
-    style={{
-      fontSize: "10px",
-    }}
-  >
-    🥗 {meal.salad}
-  </div>
+{meal.salad &&
+ (Array.isArray(meal.salad)
+   ? meal.salad.length > 0
+   : Boolean(meal.salad)) && (
+ <div
+   style={{
+     fontSize: "10px",
+   }}
+ >
+   🥗 {Array.isArray(meal.salad)
+     ? meal.salad.join(", ")
+     : meal.salad}
+ </div>
 )}
             </div>
           ))}
@@ -4997,29 +5017,39 @@ fontSize: "15px",
       {meal.name}
      </div>
 
-     {meal.side && (
-      <div
-       style={{
-        fontSize: "10px",
-        marginBottom: "2px",
-        color: "#000",
-       }}
-      >
-       🍚 {meal.side}
-      </div>
-     )}
+     {meal.side &&
+ (Array.isArray(meal.side)
+   ? meal.side.length > 0
+   : Boolean(meal.side)) && (
+ <div
+   style={{
+     fontSize: "10px",
+     marginBottom: "2px",
+     color: "#000",
+   }}
+ >
+   🍚 {Array.isArray(meal.side)
+     ? meal.side.join(", ")
+     : meal.side}
+ </div>
+)}
 
-     {meal.salad && (
-      <div
-       style={{
-        fontSize: "10px",
-        marginBottom: "2px",
-        color: "#000",
-       }}
-      >
-       🥗 {meal.salad}
-      </div>
-     )}
+     {meal.salad &&
+ (Array.isArray(meal.salad)
+   ? meal.salad.length > 0
+   : Boolean(meal.salad)) && (
+ <div
+   style={{
+     fontSize: "10px",
+     marginBottom: "2px",
+     color: "#000",
+   }}
+ >
+   🥗 {Array.isArray(meal.salad)
+     ? meal.salad.join(", ")
+     : meal.salad}
+ </div>
+)}
 {(
  mealProducts[meal.id]
  ??
