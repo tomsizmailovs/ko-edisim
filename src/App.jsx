@@ -1495,6 +1495,48 @@ async function loadDatabaseInfo(id) {
   setDatabaseName(data.name);
 }
 
+async function toggleShoppingFlag(meal, product, index) {
+  const productName = product.trim();
+
+  if (!productName || !databaseId) return;
+
+  const existingItem = shoppingItems.find(
+    item =>
+      item.meal_id === meal.id &&
+      item.product_name === productName
+  );
+
+  if (existingItem) {
+    const { error } = await supabase
+      .from("shopping_items")
+      .delete()
+      .eq("id", existingItem.id)
+      .eq("database_id", databaseId);
+
+    if (error) {
+      console.error("Atzīmes noņemšanas kļūda:", error);
+      return;
+    }
+  } else {
+    const { error } = await supabase
+      .from("shopping_items")
+      .insert([
+        {
+          database_id: databaseId,
+          meal_id: meal.id,
+          product_name: productName,
+        }
+      ]);
+
+    if (error) {
+      console.error("Produkta atzīmēšanas kļūda:", error);
+      return;
+    }
+  }
+
+  await loadShoppingItems();
+}
+
 async function deleteShoppingItem(id) {
  const { error } = await supabase
    .from("shopping_items")
@@ -5400,6 +5442,32 @@ fontSize: "15px",
    }}
  />
 </div>
+
+<button
+  onClick={() =>
+    toggleShoppingFlag(meal, product, index)
+  }
+  disabled={!product.trim()}
+  style={{
+    width: "36px",
+    flexShrink: 0,
+    borderRadius: "8px",
+    border: "2px solid #F57F17",
+    backgroundColor: shoppingItems.some(
+      item =>
+        item.meal_id === meal.id &&
+        item.product_name === product.trim()
+    )
+      ? "#FFB74D"
+      : "#fff",
+    color: "#000",
+    fontWeight: "bold",
+    cursor: "pointer",
+    opacity: product.trim() ? 1 : 0.4,
+  }}
+>
+  🚩
+</button>
 
    <button
  onClick={() =>
