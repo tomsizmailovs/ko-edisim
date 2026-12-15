@@ -2,10 +2,14 @@ import { useState, useEffect, useRef } from "react";
 import { supabase } from "./supabase";
 
 const navigationItems = [
-  {
-    page: "mealPlans",
-    icon: "📋",
-  },
+ {
+ page: "shopping",
+ icon: "🛒",
+ },
+ {
+ page: "mealPlans",
+ icon: "📋",
+ },
   {
     page: "home",
     icon: "🍔",
@@ -42,8 +46,8 @@ const mealTypes = [
    label: "🍰 Deserts",
  },
  {
-   value: "Ciemiņi",
-   label: "🎉 Ciemiņi",
+   value: "Ciemos",
+   label: "🎉 Ciemos",
  },
  {
    value: "Cits",
@@ -86,7 +90,7 @@ const filterGroups = {
   ],
 
    Deserts: [],
- Ciemiņi: [],
+ Ciemos: [],
  Cits: [],
 };
 
@@ -209,7 +213,7 @@ localStorage.removeItem("uiState");
  Pusdienas: [],
  Vakariņas: [],
  Deserts: [],
- Ciemiņi: [],
+ Ciemos: [],
  Cits: [],
 });
 
@@ -490,13 +494,14 @@ const [newMealSelectedTags,
  setNewMealProducts] = useState([]);
 
 const [mealProducts, setMealProducts] = useState({});
-
+const [shoppingItems, setShoppingItems] = useState([]);
+const [newShoppingItem, setNewShoppingItem] = useState("");
 const [mealPlan, setMealPlan] = useState({
  Brokastis: [],
  Pusdienas: [],
  Vakariņas: [],
  Deserts: [],
- Ciemiņi: [],
+ Ciemos: [],
  Cits: [],
 });
 
@@ -517,7 +522,7 @@ useEffect(() => {
    Pusdienas: [],
    Vakariņas: [],
    Deserts: [],
-   Ciemiņi: [],
+   Ciemos: [],
    Cits: [],
  });
 
@@ -551,7 +556,7 @@ useEffect(() => {
        Pusdienas: [],
        Vakariņas: [],
        Deserts: [],
-       Ciemiņi: [],
+       Ciemos: [],
        Cits: [],
        ...savedPlan,
      }
@@ -560,7 +565,7 @@ useEffect(() => {
        Pusdienas: [],
        Vakariņas: [],
        Deserts: [],
-       Ciemiņi: [],
+       Ciemos: [],
        Cits: [],
      }
  );
@@ -982,6 +987,7 @@ setNewMealName("");
 setNewMealTypes([]);
 setNewMealSelectedTags([]);
 setNewMealImage(null);
+setNewMealProducts([]);
 setHasSides(false);
 setHasSalads(false);
 setCurrentPage("home");
@@ -1062,7 +1068,8 @@ if (validProducts.length > 0) {
   setNewMealTypes([]);
   setNewMealSelectedTags([]);
   setNewMealImage(null);
-  setHasSides(false);
+setNewMealProducts([]);
+setHasSides(false);
   setHasSalads(false);
   setCurrentPage("home");
   setEditingMeal(null);
@@ -1342,35 +1349,56 @@ function removeTemplateProduct(
 }
 
 function addMealProduct(meal) {
-  setMealProducts(current => ({
-    ...current,
-    [meal.id]: [
-      ...(current[meal.id] ?? meal.products ?? []),
-      ""
-    ]
-  }));
+ setMealProducts(current => ({
+   ...current,
+   [meal.id]: [
+     ...(
+       current[meal.id] ??
+       (
+         meal.products?.length
+           ? meal.products
+           : []
+       )
+     ),
+     ""
+   ]
+ }));
 }
 
 function updateMealProduct(meal, index, value) {
-  setMealProducts(current => ({
-    ...current,
-    [meal.id]: (
-      current[meal.id] ?? meal.products ?? [""]
-    ).map((product, i) =>
-      i === index
- ? capitalizeFirst(value)
- : product
-    )
-  }));
+ setMealProducts(current => {
+   const existingProducts =
+     current[meal.id] ??
+     (
+       meal.products?.length
+         ? meal.products
+         : [""]
+     );
+
+   return {
+     ...current,
+     [meal.id]: existingProducts.map(
+       (product, i) =>
+         i === index
+           ? capitalizeFirst(value)
+           : product
+     )
+   };
+ });
 }
 
 function removeMealProduct(meal, index) {
-  setMealProducts(current => ({
-    ...current,
-    [meal.id]: (
-      current[meal.id] ?? meal.products ?? [""]
-    ).filter((_, i) => i !== index)
-  }));
+ setMealProducts(current => ({
+   ...current,
+   [meal.id]: (
+     current[meal.id] ??
+     (
+       meal.products?.length
+         ? meal.products
+         : [""]
+     )
+   ).filter((_, i) => i !== index)
+ }));
 }
 
 async function deleteMealPlan(id) {
@@ -1465,6 +1493,28 @@ async function loadDatabaseInfo(id) {
   }
 
   setDatabaseName(data.name);
+}
+
+async function loadShoppingItems() {
+ if (!databaseId) return;
+
+ const { data, error } = await supabase
+   .from("shopping_items")
+   .select("*")
+   .eq("database_id", databaseId)
+   .order("created_at", {
+     ascending: false
+   });
+
+ if (error) {
+   console.error(
+     "Iepirkumu saraksta ielādes kļūda:",
+     error
+   );
+   return;
+ }
+
+ setShoppingItems(data || []);
 }
 
 async function loadMealPlans() {
@@ -1662,6 +1712,15 @@ useEffect(() => {
 
   loadMealPlans();
 
+}, [databaseId]);
+
+useEffect(() => {
+ if (!databaseId) {
+   setShoppingItems([]);
+   return;
+ }
+
+ loadShoppingItems();
 }, [databaseId]);
 
 useEffect(() => {
@@ -2519,6 +2578,70 @@ if (
 
 </> 
   );
+}
+
+if (currentPage === "shopping") {
+ return (
+   <div
+     style={{
+       maxWidth: "380px",
+       margin: "0 auto",
+       padding: "12px",
+       boxSizing: "border-box",
+     }}
+   >
+     <TopNavigation />
+
+     <div style={{ height: "10px" }} />
+
+     <div
+       style={{
+         backgroundColor: "#F5F5F5",
+         padding: "12px",
+         borderRadius: "16px",
+         border: "1px solid #E0E0E0",
+       }}
+     >
+       <h3
+         style={{
+           textAlign: "center",
+           color: "#000",
+           marginTop: 0,
+           marginBottom: "12px",
+         }}
+       >
+         🛒 Nopirkt
+       </h3>
+
+       {shoppingItems.length === 0 ? (
+         <p
+           style={{
+             textAlign: "center",
+             color: "#666",
+           }}
+         >
+           Saraksts ir tukšs
+         </p>
+       ) : (
+         shoppingItems.map(item => (
+           <div
+             key={item.id}
+             style={{
+               padding: "10px",
+               marginBottom: "8px",
+               border: "2px solid #000",
+               borderRadius: "10px",
+               backgroundColor: "#fff",
+               color: "#000",
+             }}
+           >
+             {item.product_name}
+           </div>
+         ))
+       )}
+     </div>
+   </div>
+ );
 }
 
 if (currentPage === "mealPlans") {
@@ -4877,7 +5000,7 @@ fontSize: "15px",
 {mealType === "Pusdienas" && "🍝 "}
 {mealType === "Vakariņas" && "🥩 "}
 {mealType === "Deserts" && "🍰 "}
-{mealType === "Ciemiņi" && "🎉 "}
+{mealType === "Ciemos" && "🎉 "}
 {mealType === "Cits" && "🛍️ "}
 {mealType}
 </h4>
