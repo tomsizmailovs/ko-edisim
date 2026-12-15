@@ -1495,6 +1495,47 @@ async function loadDatabaseInfo(id) {
   setDatabaseName(data.name);
 }
 
+async function deleteShoppingItem(id) {
+ const { error } = await supabase
+   .from("shopping_items")
+   .delete()
+   .eq("id", id)
+   .eq("database_id", databaseId);
+
+ if (error) {
+   console.error("Produkta dzēšanas kļūda:", error);
+   alert("Neizdevās izdzēst produktu");
+   return;
+ }
+
+ await loadShoppingItems();
+}
+
+async function addShoppingItem() {
+ const productName = newShoppingItem.trim();
+
+ if (!productName || !databaseId) return;
+
+ const { error } = await supabase
+   .from("shopping_items")
+   .insert([
+     {
+       database_id: databaseId,
+       product_name: capitalizeFirst(productName),
+       meal_id: null,
+     }
+   ]);
+
+ if (error) {
+   console.error("Produkta pievienošanas kļūda:", error);
+   alert("Neizdevās pievienot produktu");
+   return;
+ }
+
+ setNewShoppingItem("");
+ await loadShoppingItems();
+}
+
 async function loadShoppingItems() {
  if (!databaseId) return;
 
@@ -2613,6 +2654,57 @@ if (currentPage === "shopping") {
          🛒 Nopirkt
        </h3>
 
+       <div
+  style={{
+    display: "flex",
+    gap: "8px",
+    marginBottom: "16px",
+  }}
+>
+  <input
+    type="text"
+    value={newShoppingItem}
+    onChange={(e) =>
+      setNewShoppingItem(
+        capitalizeFirst(e.target.value)
+      )
+    }
+    onKeyDown={(e) => {
+      if (e.key === "Enter") {
+        addShoppingItem();
+      }
+    }}
+    placeholder="Pievienot produktu"
+    style={{
+      flex: 1,
+      minWidth: 0,
+      padding: "10px",
+      borderRadius: "10px",
+      border: "2px solid #000",
+      backgroundColor: "#fff",
+      color: "#000",
+      fontSize: "16px",
+      boxSizing: "border-box",
+    }}
+  />
+
+  <button
+    onClick={addShoppingItem}
+    style={{
+      padding: "10px 14px",
+      borderRadius: "10px",
+      border: "2px solid #1B5E20",
+      backgroundColor: "#4CAF50",
+      color: "#000",
+      fontWeight: "bold",
+      fontSize: "18px",
+      cursor: "pointer",
+    }}
+  >
+    ➕
+  </button>
+</div>
+
        {shoppingItems.length === 0 ? (
          <p
            style={{
@@ -2624,20 +2716,49 @@ if (currentPage === "shopping") {
          </p>
        ) : (
          shoppingItems.map(item => (
-           <div
-             key={item.id}
-             style={{
-               padding: "10px",
-               marginBottom: "8px",
-               border: "2px solid #000",
-               borderRadius: "10px",
-               backgroundColor: "#fff",
-               color: "#000",
-             }}
-           >
-             {item.product_name}
-           </div>
-         ))
+  <div
+    key={item.id}
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      padding: "8px",
+      marginBottom: "8px",
+      border: "2px solid #000",
+      borderRadius: "10px",
+      backgroundColor: "#fff",
+      color: "#000",
+    }}
+  >
+    <div
+      style={{
+        flex: 1,
+        minWidth: 0,
+        fontSize: "15px",
+        overflowWrap: "anywhere",
+      }}
+    >
+      {item.product_name}
+    </div>
+
+    <button
+      onClick={() => deleteShoppingItem(item.id)}
+      style={{
+        width: "36px",
+        height: "36px",
+        flexShrink: 0,
+        borderRadius: "8px",
+        border: "2px solid #B71C1C",
+        backgroundColor: "#EF5350",
+        color: "#000",
+        fontWeight: "bold",
+        cursor: "pointer",
+      }}
+    >
+      ❌
+    </button>
+  </div>
+))
        )}
      </div>
    </div>
