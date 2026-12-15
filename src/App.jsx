@@ -102,6 +102,13 @@ const settingsDividerStyle = {
 
 const OWNER_EMAIL = "tomsizmailovs@gmail.com";
 
+function normalizeProductName(name) {
+  return (name || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase("lv-LV");
+}
+
 function capitalizeFirst(text) {
  if (!text) return text;
 
@@ -1497,24 +1504,28 @@ async function loadDatabaseInfo(id) {
 
 async function toggleShoppingFlag(meal, product, index) {
   const productName = product.trim();
+  const normalizedName = normalizeProductName(productName);
 
-  if (!productName || !databaseId) return;
+  if (!normalizedName || !databaseId) return;
 
-  const existingItem = shoppingItems.find(
+  const existingItems = shoppingItems.filter(
     item =>
-      item.meal_id === meal.id &&
-      item.product_name === productName
+      normalizeProductName(item.product_name) === normalizedName
   );
 
-  if (existingItem) {
+  if (existingItems.length > 0) {
     const { error } = await supabase
       .from("shopping_items")
       .delete()
-      .eq("id", existingItem.id)
-      .eq("database_id", databaseId);
+      .eq("database_id", databaseId)
+      .in(
+        "id",
+        existingItems.map(item => item.id)
+      );
 
     if (error) {
       console.error("Atzīmes noņemšanas kļūda:", error);
+      alert("Neizdevās noņemt atzīmi");
       return;
     }
   } else {
@@ -1523,13 +1534,14 @@ async function toggleShoppingFlag(meal, product, index) {
       .insert([
         {
           database_id: databaseId,
-          meal_id: meal.id,
-          product_name: productName,
+          product_name: capitalizeFirst(productName),
+          meal_id: null,
         }
       ]);
 
     if (error) {
       console.error("Produkta atzīmēšanas kļūda:", error);
+      alert("Neizdevās atzīmēt produktu");
       return;
     }
   }
@@ -5454,12 +5466,12 @@ fontSize: "15px",
     borderRadius: "8px",
     border: "2px solid #F57F17",
     backgroundColor: shoppingItems.some(
-      item =>
-        item.meal_id === meal.id &&
-        item.product_name === product.trim()
-    )
-      ? "#FFB74D"
-      : "#fff",
+  item =>
+    normalizeProductName(item.product_name) ===
+    normalizeProductName(product)
+)
+  ? "#FFB74D"
+  : "#fff",
     color: "#000",
     fontWeight: "bold",
     cursor: "pointer",
