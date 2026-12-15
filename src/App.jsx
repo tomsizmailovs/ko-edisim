@@ -1540,10 +1540,15 @@ async function toggleShoppingFlag(meal, product, index) {
       ]);
 
     if (error) {
-      console.error("Produkta atzīmēšanas kļūda:", error);
-      alert("Neizdevās atzīmēt produktu");
-      return;
-    }
+  if (error.code === "23505") {
+    await loadShoppingItems();
+    return;
+  }
+
+  console.error("Produkta atzīmēšanas kļūda:", error);
+  alert("Neizdevās atzīmēt produktu");
+  return;
+}
   }
 
   await loadShoppingItems();
@@ -1566,28 +1571,49 @@ async function deleteShoppingItem(id) {
 }
 
 async function addShoppingItem() {
- const productName = newShoppingItem.trim();
+  const productName = newShoppingItem.trim();
 
- if (!productName || !databaseId) return;
+  if (!productName || !databaseId) return;
 
- const { error } = await supabase
-   .from("shopping_items")
-   .insert([
-     {
-       database_id: databaseId,
-       product_name: capitalizeFirst(productName),
-       meal_id: null,
-     }
-   ]);
+  const normalizedName = normalizeProductName(productName);
 
- if (error) {
-   console.error("Produkta pievienošanas kļūda:", error);
-   alert("Neizdevās pievienot produktu");
-   return;
- }
+  // Pārbaudām, vai produkts jau ir sarakstā
+  const alreadyExists = shoppingItems.some(
+    item =>
+      normalizeProductName(item.product_name) ===
+      normalizedName
+  );
 
- setNewShoppingItem("");
- await loadShoppingItems();
+  if (alreadyExists) {
+    alert("Šis produkts jau ir sarakstā");
+    return;
+  }
+
+  const { error } = await supabase
+    .from("shopping_items")
+    .insert([
+      {
+        database_id: databaseId,
+        product_name: capitalizeFirst(productName),
+        meal_id: null,
+      }
+    ]);
+
+  if (error) {
+    // 23505 = PostgreSQL unikālā ierobežojuma pārkāpums
+    if (error.code === "23505") {
+      alert("Šis produkts jau ir sarakstā");
+      await loadShoppingItems();
+      return;
+    }
+
+    console.error("Produkta pievienošanas kļūda:", error);
+    alert("Neizdevās pievienot produktu");
+    return;
+  }
+
+  setNewShoppingItem("");
+  await loadShoppingItems();
 }
 
 async function loadShoppingItems() {
