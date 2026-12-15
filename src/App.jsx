@@ -1765,21 +1765,50 @@ useEffect(() => {
  loadShoppingItems();
 
  // Pieslēdzam reāllaika sinhronizāciju
- const channel = supabase
-   .channel(`shopping_items_${databaseId}`)
-   .on(
-     "postgres_changes",
-     {
-       event: "*",
-       schema: "public",
-       table: "shopping_items",
-       filter: `database_id=eq.${databaseId}`,
-     },
-     () => {
-       loadShoppingItems();
-     }
-   )
-   .subscribe();
+const channel = supabase
+  .channel(`shopping_items_${databaseId}`)
+
+  // Pievienošana un rediģēšana
+  .on(
+    "postgres_changes",
+    {
+      event: "INSERT",
+      schema: "public",
+      table: "shopping_items",
+      filter: `database_id=eq.${databaseId}`,
+    },
+    () => {
+      loadShoppingItems();
+    }
+  )
+
+  .on(
+    "postgres_changes",
+    {
+      event: "UPDATE",
+      schema: "public",
+      table: "shopping_items",
+      filter: `database_id=eq.${databaseId}`,
+    },
+    () => {
+      loadShoppingItems();
+    }
+  )
+
+  // Dzēšana bez database_id filtra
+  .on(
+    "postgres_changes",
+    {
+      event: "DELETE",
+      schema: "public",
+      table: "shopping_items",
+    },
+    () => {
+      loadShoppingItems();
+    }
+  )
+
+  .subscribe();
 
  // Atvienojam kanālu, kad mainās datubāze
  // vai komponents tiek aizvērts
