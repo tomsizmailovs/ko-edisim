@@ -2291,6 +2291,65 @@ await supabase
   setCurrentPage("mealPlans");
 }
 
+function addSideProduct() {
+  setSideProducts(current => ({
+    ...current,
+    [selectedSideItem]: [
+      ...(current[selectedSideItem] || []),
+      ""
+    ]
+  }));
+}
+
+function updateSideProduct(index, value) {
+  setSideProducts(current => ({
+    ...current,
+    [selectedSideItem]:
+      (current[selectedSideItem] || []).map(
+        (product, i) =>
+          i === index
+            ? capitalizeFirst(value)
+            : product
+      )
+  }));
+}
+
+function removeSideProduct(index) {
+  setSideProducts(current => ({
+    ...current,
+    [selectedSideItem]:
+      (current[selectedSideItem] || []).filter(
+        (_, i) => i !== index
+      )
+  }));
+}
+
+async function saveSideProducts() {
+  if (!selectedSideItem || !databaseId) return;
+
+  const products = (
+    sideProducts[selectedSideItem] || []
+  )
+    .map(product => product.trim())
+    .filter(Boolean);
+
+  const { error } = await supabase
+    .from("meal_sides")
+    .update({ products })
+    .eq("side_name", selectedSideItem)
+    .eq("database_id", databaseId);
+
+  if (error) {
+    console.error(error);
+    alert("Neizdevās saglabāt piedevas produktus");
+    return;
+  }
+
+  await loadMeals();
+  setSelectedSideItem(null);
+}
+
+
 async function renameSide(oldName) {
   const newName = prompt(
     "Jaunais nosaukums",
@@ -3458,11 +3517,15 @@ cursor: "pointer",
         e.stopPropagation()
       }
       style={{
-        backgroundColor: "#fff",
-        padding: "16px",
-        borderRadius: "16px",
-        width: "280px",
-      }}
+  backgroundColor: "#fff",
+  padding: "16px",
+  borderRadius: "16px",
+  width: "90%",
+  maxWidth: "320px",
+  maxHeight: "80vh",
+  overflowY: "auto",
+  boxSizing: "border-box",
+}}
     >
       
 <h3
@@ -3475,6 +3538,96 @@ cursor: "pointer",
 >
   {selectedSideItem}
 </h3>
+
+<h4
+  style={{
+    color: "#000",
+    textAlign: "center",
+    marginBottom: "8px",
+  }}
+>
+  🛒 Produkti
+</h4>
+
+{(sideProducts[selectedSideItem] || []).map(
+  (product, index) => (
+    <div
+      key={index}
+      style={{
+        display: "flex",
+        gap: "6px",
+        marginBottom: "6px",
+      }}
+    >
+      <input
+        value={product}
+        onChange={(e) =>
+          updateSideProduct(index, e.target.value)
+        }
+        placeholder="Produkts"
+        style={{
+          flex: 1,
+          minWidth: 0,
+          padding: "8px",
+          borderRadius: "8px",
+          border: "2px solid #000",
+          backgroundColor: "#fff",
+          color: "#000",
+          fontSize: "16px",
+        }}
+      />
+
+      <button
+        type="button"
+        onClick={() => removeSideProduct(index)}
+        style={{
+          width: "36px",
+          flexShrink: 0,
+          borderRadius: "8px",
+          border: "2px solid #B71C1C",
+          backgroundColor: "#EF5350",
+          color: "#000",
+        }}
+      >
+        ❌
+      </button>
+    </div>
+  )
+)}
+
+<button
+  type="button"
+  onClick={addSideProduct}
+  style={{
+    width: "100%",
+    padding: "8px",
+    marginBottom: "8px",
+    borderRadius: "8px",
+    border: "2px solid #1B5E20",
+    backgroundColor: "#A5D6A7",
+    color: "#000",
+    fontWeight: "bold",
+  }}
+>
+  ➕ Pievienot produktu
+</button>
+
+<button
+  type="button"
+  onClick={saveSideProducts}
+  style={{
+    width: "100%",
+    padding: "10px",
+    marginBottom: "12px",
+    borderRadius: "12px",
+    border: "2px solid #1B5E20",
+    backgroundColor: "#4CAF50",
+    color: "#000",
+    fontWeight: "bold",
+  }}
+>
+  💾 Saglabāt produktus
+</button>
 
 <button
   onClick={() =>
