@@ -28,6 +28,33 @@ const navigationItems = [
 },
 ];
 
+const mealSearchTexts = {
+ Brokastis: {
+  placeholder: "🔍 Meklēt brokastis...",
+  empty: "Nav atrastu brokastu",
+ },
+ Pusdienas: {
+  placeholder: "🔍 Meklēt pusdienas...",
+  empty: "Nav atrastu pusdienu",
+ },
+ Vakariņas: {
+  placeholder: "🔍 Meklēt vakariņas...",
+  empty: "Nav atrastu vakariņu",
+ },
+ Deserts: {
+  placeholder: "🔍 Meklēt desertu...",
+  empty: "Nav atrastu desertu",
+ },
+ Ciemos: {
+  placeholder: "🔍 Meklēt ēdienu...",
+  empty: "Nav atrastu ēdienu",
+ },
+ Cits: {
+  placeholder: "🔍 Meklēt preci...",
+  empty: "Nav atrastu preču",
+ },
+};
+
 const mealTypes = [
  {
    value: "Brokastis",
@@ -2897,14 +2924,16 @@ if (
 
 if (currentPage === "shopping") {
  return (
-   <div
-     style={{
-       maxWidth: "380px",
-       margin: "0 auto",
-       padding: "12px",
-       boxSizing: "border-box",
-     }}
-   >
+ <div
+ style={{
+ width: "100%",
+ maxWidth: "100%",
+ margin: "0 auto",
+ padding: "12px",
+ boxSizing: "border-box",
+ }}
+ >
+
      <TopNavigation />
 
      <div style={{ height: "10px" }} />
@@ -2964,36 +2993,42 @@ transformOrigin: "left center",
   />
 
   <button
-    onClick={addShoppingItem}
-    style={{
-      padding: "10px 14px",
-      borderRadius: "10px",
-      border: "2px solid #1B5E20",
-      backgroundColor: "#4CAF50",
-      color: "#000",
-      fontWeight: "bold",
-      fontSize: "18px",
-      cursor: "pointer",
-    }}
-  >
-    ➕
-  </button>
+ onClick={addShoppingItem}
+ style={{
+ width: "40px",
+ height: "34px",
+ flexShrink: 0,
+ padding: 0,
+ borderRadius: "10px",
+ border: "2px solid #1B5E20",
+ backgroundColor: "#4CAF50",
+ color: "#000",
+ fontWeight: "bold",
+ fontSize: "18px",
+ cursor: "pointer",
+ display: "flex",
+ alignItems: "center",
+ justifyContent: "center",
+ }}
+>
+ ➕
+</button>
 </div>
 
        {shoppingItems.map(item => (
-  <div
-    key={item.id}
-    style={{
+ <div
+ key={item.id}
+ style={{
  display: "flex",
  alignItems: "center",
  gap: "6px",
- padding: "4px 6px",
- marginBottom: "5px",
+ padding: "3px 5px",
+ marginBottom: "3px",
  border: "2px solid #000",
  borderRadius: "8px",
  backgroundColor: "#fff",
  color: "#000",
-}}
+ }}
   >
     <div
       style={{
@@ -3009,21 +3044,27 @@ overflowWrap: "anywhere",
     </div>
 
     <button
-      onClick={() => deleteShoppingItem(item.id)}
-      style={{
-        width: "28px",
-        height: "28px",
-        flexShrink: 0,
-        borderRadius: "6px",
-        border: "2px solid #B71C1C",
-        backgroundColor: "#EF5350",
-        color: "#000",
-        fontWeight: "bold",
-        cursor: "pointer",
-      }}
-    >
-      ❌
-    </button>
+ onClick={() => deleteShoppingItem(item.id)}
+ style={{
+ width: "26px",
+ height: "26px",
+ flexShrink: 0,
+ padding: 0,
+ borderRadius: "6px",
+ border: "2px solid #B71C1C",
+ backgroundColor: "#EF5350",
+ color: "#000",
+ fontWeight: "bold",
+ fontSize: "14px",
+ cursor: "pointer",
+ display: "flex",
+ alignItems: "center",
+ justifyContent: "center",
+ lineHeight: 1,
+ }}
+>
+ ❌
+</button>
   </div>
 ))}
      </div>
@@ -3389,19 +3430,23 @@ if (card.value === "addSalad") {
   return;
 }
 
-          if (
-  newMealTypes.includes(card.value)
-) {
-  setNewMealTypes(
-    newMealTypes.filter(
-      t => t !== card.value
-    )
-  );
+          if (card.value === "Cits") {
+ setNewMealTypes(
+  newMealTypes.includes("Cits")
+   ? []
+   : ["Cits"]
+ );
+} else if (newMealTypes.includes(card.value)) {
+ setNewMealTypes(
+  newMealTypes.filter(
+   t => t !== card.value
+  )
+ );
 } else {
-  setNewMealTypes([
-    ...newMealTypes,
-    card.value
-  ]);
+ setNewMealTypes([
+  ...newMealTypes.filter(t => t !== "Cits"),
+  card.value
+ ]);
 }
           setNewMealSelectedTags([]);
           setHasSides(false);
@@ -4500,7 +4545,7 @@ filter(
       marginTop: "16px",
       borderRadius: "16px",
       backgroundColor: "#4CAF50",
-      color: "#fff",
+      color: "#000",
       border: "2px solid #1B5E20",
       fontWeight: "bold",
       fontSize: "18px",
@@ -4598,9 +4643,8 @@ onClick={() => {
   <input
     type="text"
     placeholder={
-  mealType === "Cits"
-    ? "🔍 Meklēt preci..."
-    : "🔍 Meklēt ēdienu..."
+ mealSearchTexts[mealType]?.placeholder ||
+ "🔍 Meklēt ēdienu..."
 }
     value={searchText}
     onChange={(e) =>
@@ -4699,9 +4743,8 @@ style={{
         <>
       {filteredMeals.length === 0 ? (
  <p>
-  {mealType === "Cits"
-    ? "Nav atrastu preču"
-    : "Nav atrastu ēdienu"}
+  {mealSearchTexts[mealType]?.empty ||
+ "Nav atrastu ēdienu"}
  </p>
 ) : (
 <div
@@ -5051,7 +5094,7 @@ onClick={() => {
           marginBottom: "12px",
         }}
       >
-        🛠️ Rediģēt ēdienu
+        🛠️ Rediģēt
       </h2>
 
 <textarea
@@ -5262,8 +5305,8 @@ onClick={() => {
       setHasSides(!hasSides)
     }
     style={{
-      padding: "12px",
-      borderRadius: "12px",
+      padding: "8px 4px",
+      borderRadius: "10px",
       border: hasSides
         ? "2px solid #1B5E20"
         : "2px solid #000",
@@ -5274,7 +5317,7 @@ onClick={() => {
         ? "#fff"
         : "#000",
       fontWeight: "bold",
-      fontSize: "15px",
+      fontSize: "13px",
     }}
   >
     🍚 Ir piedevas
@@ -5286,8 +5329,8 @@ onClick={() => {
       setHasSalads(!hasSalads)
     }
     style={{
-      padding: "12px",
-      borderRadius: "12px",
+      padding: "8px 4px",
+      borderRadius: "10px",
       border: hasSalads
         ? "2px solid #1B5E20"
         : "2px solid #000",
@@ -5298,7 +5341,7 @@ onClick={() => {
         ? "#fff"
         : "#000",
       fontWeight: "bold",
-      fontSize: "15px",
+      fontSize: "13px",
     }}
   >
     🥗 Ir salāti
