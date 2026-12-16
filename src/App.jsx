@@ -283,14 +283,12 @@ fontSize: "clamp(20px, 6vw, 30px)",
 
               borderRadius: "12px",
 
-              border:
-                currentPage === item.page
-                  ? "3px solid #000"
-                  : "2px solid #000",
-
-              backgroundColor: "#ffffff",
-
-              cursor: "pointer",
+              border: "2px solid #000",
+backgroundColor:
+ currentPage === item.page
+ ? "#C8E6C9"
+ : "#ffffff",
+cursor: "pointer",
             }}
           >
             {item.icon}
@@ -906,14 +904,15 @@ async function saveMeal() {
 let imageUrl = "";
 
 if (
-  (
-    hasNonDessertType &&
-    newMealSelectedTags.length === 0
-  ) ||
-  !newMealImage
+ (
+ hasNonDessertType &&
+ !newMealTypes.includes("Cits") &&
+ newMealSelectedTags.length === 0
+ ) ||
+ !newMealImage
 ) {
-  setShowSaveWarning(true);
-  return;
+ setShowSaveWarning(true);
+ return;
 }
 
 if (newMealImage) {
@@ -1009,9 +1008,13 @@ if (validProducts.length > 0) {
 
 }
 
-  await loadMeals();
+await loadMeals();
 
-alert("Ēdiens saglabāts!");
+alert(
+ newMealTypes.includes("Cits")
+ ? "Prece pievienota!"
+ : "Ēdiens saglabāts!"
+);
 
 setNewMealName("");
 setNewMealTypes([]);
@@ -1092,7 +1095,11 @@ if (validProducts.length > 0) {
 
   await loadMeals();
 
-  alert("Ēdiens saglabāts!");
+alert(
+ newMealTypes.includes("Cits")
+ ? "Prece pievienota!"
+ : "Ēdiens saglabāts!"
+);
 
   setNewMealName("");
   setNewMealTypes([]);
@@ -3001,8 +3008,8 @@ transformOrigin: "left center",
  padding: 0,
  borderRadius: "10px",
  border: "2px solid #1B5E20",
- backgroundColor: "#4CAF50",
- color: "#000",
+ backgroundColor: "#A5D6A7",
+color: "#1B5E20",
  fontWeight: "bold",
  fontSize: "18px",
  cursor: "pointer",
@@ -3052,8 +3059,8 @@ overflowWrap: "anywhere",
  padding: 0,
  borderRadius: "6px",
  border: "2px solid #B71C1C",
- backgroundColor: "#EF5350",
- color: "#000",
+ backgroundColor: "#FFCDD2",
+color: "#B71C1C",
  fontWeight: "bold",
  fontSize: "14px",
  cursor: "pointer",
@@ -4110,6 +4117,7 @@ cursor: "pointer",
   }}
 >
   {hasNonDessertType &&
+!newMealTypes.includes("Cits") &&
 newMealSelectedTags.length === 0 && (
     <div>
       🏷️ Nav izvēlēts neviens filtrs
@@ -4122,6 +4130,7 @@ newMealSelectedTags.length === 0 && (
 </div>
 
 {hasNonDessertType &&
+!newMealTypes.includes("Cits") &&
 newMealSelectedTags.length === 0 && (
       <button
   onClick={() =>
