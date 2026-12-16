@@ -243,10 +243,11 @@ localStorage.removeItem("uiState");
             style={{
               width: "auto",
 minWidth: 0,
-flex: currentPage === item.page ? 1.15 : 1,
+flex: "1 1 0",
 aspectRatio: "1 / 1",
 height: "auto",
 fontSize: "clamp(20px, 6vw, 30px)",
+
 
               display: "flex",
               alignItems: "center",
@@ -1252,29 +1253,34 @@ resetMealForm();
 }
 
 function addToMealPlan(meal) {
+ const type = meal.selectedMealType;
 
-  const type =
-    meal.selectedMealType;
+ const mealToAdd = {
+  ...meal,
+  products:
+   type === "Cits"
+    ? [meal.name]
+    : meal.products || [],
+ };
 
-  setMealPlan((current) => {
+ setMealPlan((current) => {
+  const alreadyExists =
+   current[type].some(
+    (m) => m.id === meal.id
+   );
 
-    const alreadyExists =
-      current[type].some(
-        (m) => m.name === meal.name
-      );
+  if (alreadyExists) {
+   return current;
+  }
 
-    if (alreadyExists) {
-      return current;
-    }
-
-    return {
-      ...current,
-      [type]: [
-        ...current[type],
-        meal
-      ],
-    };
-  });
+  return {
+   ...current,
+   [type]: [
+    ...current[type],
+    mealToAdd
+   ],
+  };
+ });
 }
 
 function removeFromMealPlan(mealType, mealName) {
@@ -1761,15 +1767,19 @@ setAllSalads(
         hasSides: meal.has_sides,
         hasSalads: meal.has_salads,
 
-        products: mealProductsData
-  ?.filter(
-    product =>
-      product.meal_id === meal.id
-  )
-  .map(
-    product =>
-      product.product_name
-  ) || [],
+        products:
+ meal.meal_types?.includes("Cits")
+  ? [meal.name]
+  : (
+     mealProductsData
+      ?.filter(
+       product =>
+        product.meal_id === meal.id
+      )
+      .map(
+       product => product.product_name
+      ) || []
+    ),
     })
   );
 
@@ -3801,8 +3811,12 @@ newMealSelectedTags.length === 0 && (
 
 {newMealTypes.length > 0 && (
 <textarea
-  placeholder="Ēdiena nosaukums"
-  value={newMealName}
+ placeholder={
+  newMealTypes.includes("Cits")
+    ? "Prece"
+    : "Ēdiena nosaukums"
+ }
+ value={newMealName}
 onChange={(e) =>
  setNewMealName(
    capitalizeFirst(e.target.value)
@@ -4257,7 +4271,11 @@ onClick={() => {
 
   <input
     type="text"
-    placeholder="🔍 Meklēt ēdienu..."
+    placeholder={
+  mealType === "Cits"
+    ? "🔍 Meklēt preci..."
+    : "🔍 Meklēt ēdienu..."
+}
     value={searchText}
     onChange={(e) =>
       setSearchText(e.target.value)
@@ -4354,8 +4372,12 @@ style={{
       {mealType && (
         <>
       {filteredMeals.length === 0 ? (
-        <p>Nav atrastu ēdienu</p>
-      ) : (
+ <p>
+  {mealType === "Cits"
+    ? "Nav atrastu preču"
+    : "Nav atrastu ēdienu"}
+ </p>
+) : (
 <div
   style={{
     display: "grid",
