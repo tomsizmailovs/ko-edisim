@@ -2381,6 +2381,63 @@ async function deleteSalad(saladName) {
   loadMeals();
 }
 
+function addSaladProduct() {
+  setSaladProducts(current => ({
+    ...current,
+    [selectedSaladItem]: [
+      ...(current[selectedSaladItem] || []),
+      ""
+    ]
+  }));
+}
+
+function updateSaladProduct(index, value) {
+  setSaladProducts(current => ({
+    ...current,
+    [selectedSaladItem]: (
+      current[selectedSaladItem] || []
+    ).map((product, i) =>
+      i === index
+        ? capitalizeFirst(value)
+        : product
+    )
+  }));
+}
+
+function removeSaladProduct(index) {
+  setSaladProducts(current => ({
+    ...current,
+    [selectedSaladItem]: (
+      current[selectedSaladItem] || []
+    ).filter((_, i) => i !== index)
+  }));
+}
+
+async function saveSaladProducts() {
+  if (!selectedSaladItem || !databaseId) return;
+
+  const products = (
+    saladProducts[selectedSaladItem] || []
+  )
+    .map(product => product.trim())
+    .filter(Boolean);
+
+  const { error } = await supabase
+    .from("meal_salads")
+    .update({ products })
+    .eq("salad_name", selectedSaladItem)
+    .eq("database_id", databaseId);
+
+  if (error) {
+    console.error(error);
+    alert("Neizdevās saglabāt salātu produktus");
+    return;
+  }
+
+  await loadMeals();
+  setSelectedSaladItem(null);
+}
+
 async function renameSalad(oldName) {
   const newName = prompt(
     "Jaunais nosaukums",
@@ -3811,11 +3868,15 @@ cursor: "pointer",
         e.stopPropagation()
       }
       style={{
-        backgroundColor: "#fff",
-        padding: "16px",
-        borderRadius: "16px",
-        width: "280px",
-      }}
+  backgroundColor: "#fff",
+  padding: "16px",
+  borderRadius: "16px",
+  width: "90%",
+  maxWidth: "320px",
+  maxHeight: "80vh",
+  overflowY: "auto",
+  boxSizing: "border-box",
+}}
     >
 <h3
   style={{
@@ -3827,6 +3888,96 @@ cursor: "pointer",
 >
   {selectedSaladItem}
 </h3>
+
+<h4
+  style={{
+    color: "#000",
+    textAlign: "center",
+    marginBottom: "8px",
+  }}
+>
+  🛒 Produkti
+</h4>
+
+{(saladProducts[selectedSaladItem] || []).map(
+  (product, index) => (
+    <div
+      key={index}
+      style={{
+        display: "flex",
+        gap: "6px",
+        marginBottom: "6px",
+      }}
+    >
+      <input
+        value={product}
+        onChange={(e) =>
+          updateSaladProduct(index, e.target.value)
+        }
+        placeholder="Produkts"
+        style={{
+          flex: 1,
+          minWidth: 0,
+          padding: "8px",
+          borderRadius: "8px",
+          border: "2px solid #000",
+          backgroundColor: "#fff",
+          color: "#000",
+          fontSize: "16px",
+        }}
+      />
+
+      <button
+        type="button"
+        onClick={() => removeSaladProduct(index)}
+        style={{
+          width: "36px",
+          flexShrink: 0,
+          borderRadius: "8px",
+          border: "2px solid #B71C1C",
+          backgroundColor: "#EF5350",
+          color: "#000",
+        }}
+      >
+        ❌
+      </button>
+    </div>
+  )
+)}
+
+<button
+  type="button"
+  onClick={addSaladProduct}
+  style={{
+    width: "100%",
+    padding: "8px",
+    marginBottom: "8px",
+    borderRadius: "8px",
+    border: "2px solid #1B5E20",
+    backgroundColor: "#A5D6A7",
+    color: "#000",
+    fontWeight: "bold",
+  }}
+>
+  ➕ Pievienot produktu
+</button>
+
+<button
+  type="button"
+  onClick={saveSaladProducts}
+  style={{
+    width: "100%",
+    padding: "10px",
+    marginBottom: "12px",
+    borderRadius: "12px",
+    border: "2px solid #1B5E20",
+    backgroundColor: "#4CAF50",
+    color: "#000",
+    fontWeight: "bold",
+  }}
+>
+  💾 Saglabāt produktus
+</button>
 
 <button
   onClick={() =>
