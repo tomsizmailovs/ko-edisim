@@ -481,6 +481,8 @@ const [newMealImage, setNewMealImage] = useState(null);
 
 const [allSides, setAllSides] = useState([]);
 const [allSalads, setAllSalads] = useState([]);
+const [sideProducts, setSideProducts] = useState({});
+const [saladProducts, setSaladProducts] = useState({});
 
 const [hasSides, setHasSides] =
   useState(false);
@@ -1748,6 +1750,26 @@ setAllSalads(
     )
   )]
 );
+
+// Piedevu produktu saraksti
+const sidesProductsMap = {};
+
+(sidesData || []).forEach(side => {
+  sidesProductsMap[side.side_name] =
+    side.products || [];
+});
+
+setSideProducts(sidesProductsMap);
+
+// Salātu produktu saraksti
+const saladsProductsMap = {};
+
+(saladsData || []).forEach(salad => {
+  saladsProductsMap[salad.salad_name] =
+    salad.products || [];
+});
+
+setSaladProducts(saladsProductsMap);
 
  const formattedMeals = mealsData.map(
  (meal) => ({
