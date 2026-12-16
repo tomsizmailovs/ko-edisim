@@ -172,9 +172,8 @@ function TopNavigation() {
 
  display: "flex",
  justifyContent: "center",
- gap: "10px",
-
- padding: "10px",
+gap: "clamp(3px, 1.5vw, 10px)",
+padding: "6px",
  marginBottom: "12px",
 
  borderRadius: "20px",
@@ -185,7 +184,9 @@ boxShadow: "0 2px 10px rgba(0,0,0,0.15)",
 
  backdropFilter: "blur(10px)",
  WebkitBackdropFilter: "blur(10px)",
- width: "fit-content",
+ width: "100%",
+maxWidth: "380px",
+boxSizing: "border-box",
 marginLeft: "auto",
 marginRight: "auto",
 }}
@@ -240,20 +241,12 @@ localStorage.removeItem("uiState");
 
 }}
             style={{
-              width:
-                currentPage === item.page
-                  ? "60px"
-                  : "50px",
-
-              height:
-                currentPage === item.page
-                  ? "60px"
-                  : "50px",
-
-              fontSize:
-                currentPage === item.page
-                  ? "32px"
-                  : "26px",
+              width: "auto",
+minWidth: 0,
+flex: currentPage === item.page ? 1.15 : 1,
+aspectRatio: "1 / 1",
+height: "auto",
+fontSize: "clamp(20px, 6vw, 30px)",
 
               display: "flex",
               alignItems: "center",
@@ -2776,16 +2769,6 @@ if (currentPage === "shopping") {
          border: "1px solid #E0E0E0",
        }}
      >
-       <h3
-         style={{
-           textAlign: "center",
-           color: "#000",
-           marginTop: 0,
-           marginBottom: "12px",
-         }}
-       >
-         🛒 Nopirkt
-       </h3>
 
        <div
   style={{
@@ -2794,6 +2777,15 @@ if (currentPage === "shopping") {
     marginBottom: "16px",
   }}
 >
+  <div
+ style={{
+   flex: 1,
+   minWidth: 0,
+   height: "34px",
+   overflow: "hidden",
+   borderRadius: "10px",
+ }}
+></div>
   <input
     type="text"
     value={newShoppingItem}
@@ -2807,17 +2799,19 @@ if (currentPage === "shopping") {
         addShoppingItem();
       }
     }}
-    placeholder="Pievienot produktu"
+    placeholder="Pievienot preci"
     style={{
-      flex: 1,
-      minWidth: 0,
-      padding: "10px",
-      borderRadius: "10px",
-      border: "2px solid #000",
-      backgroundColor: "#fff",
-      color: "#000",
-      fontSize: "16px",
-      boxSizing: "border-box",
+width: "111.11%",
+height: "37.78px",
+padding: "6px 8px",
+borderRadius: "10px",
+border: "2px solid #000",
+backgroundColor: "#fff",
+color: "#000",
+fontSize: "16px",
+boxSizing: "border-box",
+transform: "scale(0.9)",
+transformOrigin: "left center",
     }}
   />
 
@@ -2838,37 +2832,29 @@ if (currentPage === "shopping") {
   </button>
 </div>
 
-       {shoppingItems.length === 0 ? (
-         <p
-           style={{
-             textAlign: "center",
-             color: "#666",
-           }}
-         >
-           Saraksts ir tukšs
-         </p>
-       ) : (
-         shoppingItems.map(item => (
+       {shoppingItems.map(item => (
   <div
     key={item.id}
     style={{
-      display: "flex",
-      alignItems: "center",
-      gap: "8px",
-      padding: "8px",
-      marginBottom: "8px",
-      border: "2px solid #000",
-      borderRadius: "10px",
-      backgroundColor: "#fff",
-      color: "#000",
-    }}
+ display: "flex",
+ alignItems: "center",
+ gap: "6px",
+ padding: "4px 6px",
+ marginBottom: "5px",
+ border: "2px solid #000",
+ borderRadius: "8px",
+ backgroundColor: "#fff",
+ color: "#000",
+}}
   >
     <div
       style={{
         flex: 1,
         minWidth: 0,
-        fontSize: "15px",
-        overflowWrap: "anywhere",
+        fontSize: "13px",
+lineHeight: "1.2",
+overflowWrap: "anywhere",
+
       }}
     >
       {item.product_name}
@@ -2877,10 +2863,10 @@ if (currentPage === "shopping") {
     <button
       onClick={() => deleteShoppingItem(item.id)}
       style={{
-        width: "36px",
-        height: "36px",
+        width: "28px",
+        height: "28px",
         flexShrink: 0,
-        borderRadius: "8px",
+        borderRadius: "6px",
         border: "2px solid #B71C1C",
         backgroundColor: "#EF5350",
         color: "#000",
@@ -2891,8 +2877,7 @@ if (currentPage === "shopping") {
       ❌
     </button>
   </div>
-))
-       )}
+))}
      </div>
    </div>
  );
@@ -2986,11 +2971,19 @@ style={{
 </button>
 
 {Object.entries(plan.plan)
-  .filter(
-    ([, meals]) =>
-      meals.length > 0
-  )
-  .map(([type, meals]) => (
+ .filter(([, meals]) => meals.length > 0)
+ .sort(([typeA], [typeB]) => {
+   const order = [
+     "Brokastis",
+     "Pusdienas",
+     "Vakariņas",
+     "Deserts",
+     "Ciemos",
+   ];
+
+   return order.indexOf(typeA) - order.indexOf(typeB);
+ })
+ .map(([type, meals]) => (
     <div key={type}>
       <b
   style={{
