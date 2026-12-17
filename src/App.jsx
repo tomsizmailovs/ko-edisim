@@ -2957,7 +2957,7 @@ if (currentPage === "shopping") {
        <div
   style={{
     display: "flex",
-    gap: "8px",
+    gap: "6px",
     marginBottom: "16px",
   }}
 >
@@ -3002,78 +3002,80 @@ transformOrigin: "left center",
   <button
  onClick={addShoppingItem}
  style={{
- width: "40px",
- height: "34px",
- flexShrink: 0,
- padding: 0,
- borderRadius: "10px",
- border: "2px solid #1B5E20",
- backgroundColor: "#A5D6A7",
-color: "#1B5E20",
- fontWeight: "bold",
- fontSize: "18px",
- cursor: "pointer",
- display: "flex",
- alignItems: "center",
- justifyContent: "center",
- }}
+  width: "26px",
+  height: "26px",
+  flexShrink: 0,
+  padding: 0,
+  borderRadius: "6px",
+  border: "2px solid #1B5E20",
+  backgroundColor: "#A5D6A7",
+  color: "#1B5E20",
+  fontWeight: "bold",
+  fontSize: "14px",
+  cursor: "pointer",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  lineHeight: 1,
+  alignSelf: "center",
+}}
 >
  ➕
 </button>
 </div>
 
        {shoppingItems.map(item => (
- <div
- key={item.id}
- style={{
- display: "flex",
- alignItems: "center",
- gap: "6px",
- padding: "3px 5px",
- marginBottom: "3px",
- border: "2px solid #000",
- borderRadius: "8px",
- backgroundColor: "#fff",
- color: "#000",
- }}
+  <div
+    key={item.id}
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
+      marginBottom: "3px",
+    }}
   >
     <div
       style={{
         flex: 1,
         minWidth: 0,
+        padding: "3px 5px",
+        border: "2px solid #000",
+        borderRadius: "8px",
+        backgroundColor: "#fff",
+        color: "#000",
         fontSize: "13px",
-lineHeight: "1.2",
-overflowWrap: "anywhere",
-
+        lineHeight: "1.2",
+        overflowWrap: "anywhere",
       }}
     >
       {item.product_name}
     </div>
 
     <button
- onClick={() => deleteShoppingItem(item.id)}
- style={{
- width: "26px",
- height: "26px",
- flexShrink: 0,
- padding: 0,
- borderRadius: "6px",
- border: "2px solid #B71C1C",
- backgroundColor: "#FFCDD2",
-color: "#B71C1C",
- fontWeight: "bold",
- fontSize: "14px",
- cursor: "pointer",
- display: "flex",
- alignItems: "center",
- justifyContent: "center",
- lineHeight: 1,
- }}
->
- ❌
-</button>
+      onClick={() => deleteShoppingItem(item.id)}
+      style={{
+        width: "26px",
+        height: "26px",
+        flexShrink: 0,
+        padding: 0,
+        borderRadius: "6px",
+        border: "2px solid #B71C1C",
+        backgroundColor: "#FFCDD2",
+        color: "#B71C1C",
+        fontWeight: "bold",
+        fontSize: "14px",
+        cursor: "pointer",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        lineHeight: 1,
+      }}
+    >
+      ❌
+    </button>
   </div>
 ))}
+
      </div>
    </div>
  );
@@ -5197,7 +5199,9 @@ onClick={() => {
 ))}
 </div>
 
-<DoubleLine color="#000" />
+{newMealTypes.some(
+  type => filterGroups[type]?.length > 0
+) && <DoubleLine color="#000" />}
 
 {newMealTypes
 .filter(
@@ -5594,34 +5598,44 @@ fontSize: "15px",
   }}
 >
 
-<h3
-      style={{
-        textAlign: "center",
-        marginTop: 0,
-        marginBottom: "12px",
-        color: "#000",
-        fontSize: "20px",
-      }}
-    >
-      Ēdienkarte
-    </h3>
-
-<button
-  onClick={saveMealPlan}
+<div
   style={{
-    width: "100%",
-    padding: "10px",
-    marginBottom: "16px",
-    borderRadius: "12px",
-    border: "2px solid #1B5E20",
-    backgroundColor: "#4CAF50",
-    color: "#000",
-    fontWeight: "bold",
-    fontSize: "14px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "10px",
+    marginBottom: "12px",
   }}
 >
-  💾 Saglabāt
-</button>
+  <h3
+    style={{
+      margin: 0,
+      color: "#000",
+      fontSize: "20px",
+      fontWeight: "bold",
+    }}
+  >
+    Ēdienkarte
+  </h3>
+
+  <button
+    onClick={saveMealPlan}
+    style={{
+      padding: "6px 10px",
+      borderRadius: "10px",
+      border: "2px solid #1B5E20",
+      backgroundColor: "#4CAF50",
+      color: "#000",
+      fontWeight: "bold",
+      fontSize: "13px",
+      cursor: "pointer",
+      whiteSpace: "nowrap",
+      flexShrink: 0,
+    }}
+  >
+    💾 Saglabāt
+  </button>
+</div>
 
   <div
     style={{
