@@ -4912,7 +4912,7 @@ onClick={() => {
       height: "180px",
       objectFit: "cover",
       borderRadius: "12px",
-      marginBottom: "-12px",
+      marginBottom: "8px",
       display: "block",
       marginLeft: "auto",
       marginRight: "auto",
