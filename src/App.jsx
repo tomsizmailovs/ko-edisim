@@ -4912,7 +4912,7 @@ onClick={() => {
       height: "180px",
       objectFit: "cover",
       borderRadius: "12px",
-      marginBottom: "8px",
+      marginBottom: selectedMeal.hasSides ? "-8px" : "8px",
       display: "block",
       marginLeft: "auto",
       marginRight: "auto",
