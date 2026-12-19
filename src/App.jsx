@@ -295,7 +295,10 @@ fontSize: "clamp(20px, 6vw, 30px)",
 
               borderRadius: "12px",
 
-              border: "2px solid #000",
+              border:
+  currentPage === item.page
+    ? "4px solid #000"
+    : "2px solid #000",
 backgroundColor:
  currentPage === item.page
  ? "#C8E6C9"
