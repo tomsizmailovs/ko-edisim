@@ -1404,13 +1404,15 @@ function removeFromMealPlan(mealType, mealName) {
 
  // Ja ēdiena vairs nav ēdienkartē,
  // izdzēšam tā individuālos produktus
- if (!stillInPlan) {
-   setMealProducts(current => {
-     const updated = { ...current };
-     delete updated[removedMeal.id];
-     return updated;
-   });
- }
+if (!stillInPlan) {
+  setMealProducts(current => {
+    const updated = { ...current };
+    delete updated[removedMeal.id];
+    return updated;
+  });
+
+  restoreAccessoryProducts(removedMeal);
+}
 }
 
 function addTemplateProduct() {
@@ -3165,43 +3167,33 @@ if (currentPage === "shopping") {
     marginBottom: "16px",
   }}
 >
-  <div
- style={{
-   flex: 1,
-   minWidth: 0,
-   height: "34px",
-   overflow: "hidden",
-   borderRadius: "10px",
- }}
-></div>
   <input
-    type="text"
-    value={newShoppingItem}
-    onChange={(e) =>
-      setNewShoppingItem(
-        capitalizeFirst(e.target.value)
-      )
+  type="text"
+  value={newShoppingItem}
+  onChange={(e) =>
+    setNewShoppingItem(
+      capitalizeFirst(e.target.value)
+    )
+  }
+  onKeyDown={(e) => {
+    if (e.key === "Enter") {
+      addShoppingItem();
     }
-    onKeyDown={(e) => {
-      if (e.key === "Enter") {
-        addShoppingItem();
-      }
-    }}
-    placeholder="Pievienot preci"
-    style={{
-width: "111.11%",
-height: "37.78px",
-padding: "6px 8px",
-borderRadius: "10px",
-border: "2px solid #000",
-backgroundColor: "#fff",
-color: "#000",
-fontSize: "16px",
-boxSizing: "border-box",
-transform: "scale(0.9)",
-transformOrigin: "left center",
-    }}
-  />
+  }}
+  placeholder="Pievienot preci"
+  style={{
+    flex: 1,
+    minWidth: 0,
+    height: "34px",
+    padding: "6px 8px",
+    borderRadius: "8px",
+    border: "2px solid #000",
+    backgroundColor: "#fff",
+    color: "#000",
+    fontSize: "16px",
+    boxSizing: "border-box",
+  }}
+/>
 
   <button
  onClick={addShoppingItem}
@@ -3235,20 +3227,20 @@ transformOrigin: "left center",
       display: "flex",
       alignItems: "center",
       gap: "6px",
-      marginBottom: "3px",
+      marginBottom: "5px",
     }}
   >
     <div
       style={{
         flex: 1,
         minWidth: 0,
-        padding: "3px 5px",
+        padding: "7px 8px",
         border: "2px solid #000",
         borderRadius: "8px",
         backgroundColor: "#fff",
         color: "#000",
-        fontSize: "13px",
-        lineHeight: "1.2",
+        fontSize: "14px",
+        lineHeight: "1.3",
         overflowWrap: "anywhere",
       }}
     >
@@ -3546,7 +3538,7 @@ if (currentPage === "settings") {
   onClick={removeDatabase}
   style={{
     width: "100%",
-    padding: "12px",
+    padding: "10px",
     marginTop: "12px",
     marginBottom: "16px",
     borderRadius: "12px",
@@ -3554,57 +3546,65 @@ if (currentPage === "settings") {
     backgroundColor: "#EF5350",
     color: "#000",
     fontWeight: "bold",
-    fontSize: "18px",
+    fontSize: "16px",
     cursor: "pointer",
   }}
 >
   📦 Noņemt datubāzi no konta
 </button>
 
-<button
-onClick={async () => {
-
-  const email = prompt(
-    "Norādi lietotāja e-pastu"
-  );
-
-  if (!email) return;
-
-  await shareDatabase(email);
-
-}}
+<div
   style={{
-    width: "100%",
-    padding: "12px",
-    borderRadius: "12px",
-    border: "2px solid #000",
-    backgroundColor: "#fff",
-    cursor: "pointer",
-    fontWeight: "bold",
-    color: "#000",
-    fontSize: "18px",
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: "10px",
+    marginTop: "12px",
   }}
 >
-  👥 Uzaicināt
-</button>
 
-<button
-  onClick={signOut}
-  style={{
-    width: "100%",
-    padding: "12px",
-    marginTop: "16px",
-    borderRadius: "12px",
-    border: "2px solid #000",
-    backgroundColor: "#fff",
-    cursor: "pointer",
-    fontWeight: "bold",
-    color: "#000",
-    fontSize: "18px",
-  }}
->
-  🚪 Iziet
-</button>
+  <button
+    onClick={async () => {
+      const email = prompt(
+        "Norādi lietotāja e-pastu"
+      );
+
+      if (!email) return;
+
+      await shareDatabase(email);
+    }}
+    style={{
+      width: "100%",
+      padding: "10px 6px",
+      borderRadius: "12px",
+      border: "2px solid #000",
+      backgroundColor: "#fff",
+      cursor: "pointer",
+      fontWeight: "bold",
+      color: "#000",
+      fontSize: "16px",
+    }}
+  >
+    👥 Uzaicināt
+  </button>
+
+  <button
+    onClick={signOut}
+    style={{
+      width: "100%",
+      padding: "10px 6px",
+      borderRadius: "12px",
+      border: "2px solid #000",
+      backgroundColor: "#fff",
+      cursor: "pointer",
+      fontWeight: "bold",
+      color: "#000",
+      fontSize: "16px",
+    }}
+  >
+    🚪 Iziet
+  </button>
+
+</div>
 
 </div>
     </div>
