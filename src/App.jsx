@@ -1379,43 +1379,72 @@ function addToMealPlan(meal) {
 
 function removeFromMealPlan(mealType, mealName) {
 
- const confirmed = window.confirm(
-   "Izņemt ēdienu no ēdienkartes?"
- );
+  const mealTypeNames = {
+    Brokastis: "Brokastu",
+    Pusdienas: "Pusdienu",
+    Vakariņas: "Vakariņu",
+    Deserts: "Desertu",
+    Ciemos: "Ciemos",
+  };
 
- if (!confirmed) return;
+  const confirmText =
+    mealType === "Cits"
+      ? `Izņemt ${mealName} no saraksta?`
+      : `Izņemt ${mealName} no ${
+          mealTypeNames[mealType] || mealType
+        } saraksta?`;
 
- const removedMeal = mealPlan[mealType]?.find(
-   meal => meal.name === mealName
- );
+  const confirmed = window.confirm(confirmText);
 
- if (!removedMeal) return;
+  if (!confirmed) return;
 
- const updatedPlan = {
-   ...mealPlan,
-   [mealType]: mealPlan[mealType].filter(
-     meal => meal.id !== removedMeal.id
-   )
- };
+  const removedMeal = mealPlan[mealType]?.find(
+    meal => meal.name === mealName
+  );
 
- setMealPlan(updatedPlan);
+  if (!removedMeal) return;
 
- // Pārbaudām, vai ēdiens vēl ir citā ēdienreizē
- const stillInPlan = Object.values(updatedPlan)
-   .flat()
-   .some(meal => meal.id === removedMeal.id);
+  const updatedPlan = {
+    ...mealPlan,
 
- // Ja ēdiena vairs nav ēdienkartē,
- // izdzēšam tā individuālos produktus
-if (!stillInPlan) {
-  setMealProducts(current => {
-    const updated = { ...current };
-    delete updated[removedMeal.id];
-    return updated;
-  });
+    [mealType]: mealPlan[mealType].filter(
+      meal => meal.id !== removedMeal.id
+    ),
+  };
 
-  restoreAccessoryProducts(removedMeal);
-}
+  setMealPlan(updatedPlan);
+
+  // Pārbaudām, vai ēdiens vēl ir citā ēdienreizē
+  const stillInPlan = Object.values(updatedPlan)
+    .flat()
+    .some(meal => meal.id === removedMeal.id);
+
+  // Ja ēdiens vairs nav ēdienkartē,
+  // izdzēšam tā individuālos produktus
+  if (!stillInPlan) {
+
+    setMealProducts(current => {
+      const updated = { ...current };
+
+      delete updated[removedMeal.id];
+
+      return updated;
+    });
+
+    // Atjaunojam paslēptos piedevu
+    // un salātu produktus šim ēdienam
+    setHiddenAccessoryProducts(current => {
+      const updated = { ...current };
+
+      Object.keys(updated).forEach(key => {
+        if (key.startsWith(`${removedMeal.id}|`)) {
+          delete updated[key];
+        }
+      });
+
+      return updated;
+    });
+  }
 }
 
 function addTemplateProduct() {
@@ -3425,27 +3454,61 @@ style={{
    {meal.name}
   </div>
 
+<div
+  style={{
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "4px 12px",
+    marginTop: "2px",
+  }}
+>
+
+<div
+  style={{
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "4px 10px",
+    marginTop: "2px",
+  }}
+>
+
   {meal.side &&
- (Array.isArray(meal.side)
-   ? meal.side.length > 0
-   : Boolean(meal.side)) && (
- <div style={{ fontSize: "9px" }}>
-   🍚 {Array.isArray(meal.side)
-     ? meal.side.join(", ")
-     : meal.side}
- </div>
-)}
+    (Array.isArray(meal.side)
+      ? meal.side.length > 0
+      : Boolean(meal.side)) && (
+
+      <div
+        style={{
+          fontSize: "9px",
+        }}
+      >
+        🍚 {Array.isArray(meal.side)
+          ? meal.side.join(", ")
+          : meal.side}
+      </div>
+
+    )}
 
   {meal.salad &&
- (Array.isArray(meal.salad)
-   ? meal.salad.length > 0
-   : Boolean(meal.salad)) && (
- <div style={{ fontSize: "9px" }}>
-   🥗 {Array.isArray(meal.salad)
-     ? meal.salad.join(", ")
-     : meal.salad}
- </div>
-)}
+    (Array.isArray(meal.salad)
+      ? meal.salad.length > 0
+      : Boolean(meal.salad)) && (
+
+      <div
+        style={{
+          fontSize: "9px",
+        }}
+      >
+        🥗 {Array.isArray(meal.salad)
+          ? meal.salad.join(", ")
+          : meal.salad}
+      </div>
+
+    )}
+
+</div>
+
+</div>
 
  </div>
 
@@ -4791,14 +4854,10 @@ filter(
   );
 }
 
-function isInMealPlan(meal) {
-
-  return Object.values(mealPlan)
-    .flat()
-    .some(
-      (m) => m.name === meal.name
-    );
-
+function isInMealPlan(meal, type) {
+  return (mealPlan[type] || []).some(
+    m => m.id === meal.id
+  );
 }
 
   return (
@@ -5007,7 +5066,7 @@ onTouchCancel={() => {
 }}
 
 onClick={() => {
-  if (isInMealPlan(meal)) {
+  if (isInMealPlan(meal, mealType)) {
     removeFromMealPlan(
       mealType,
       meal.name
@@ -5028,12 +5087,12 @@ onClick={() => {
         position: "relative",
         padding: "6px",
         marginTop: "6px",
-        border: isInMealPlan(meal)
+        border: isInMealPlan(meal, mealType)
         ? "2px solid #FBC02D"
         : "2px solid #000",
         borderRadius: "10px",
         cursor: "pointer",
-        backgroundColor: isInMealPlan(meal)
+        backgroundColor: isInMealPlan(meal, mealType)
         ? "#FFF59D"
         : "#fafafa",
         color: "#222",
@@ -5913,7 +5972,7 @@ fontSize: "15px",
   {meal.name}
 </div>
 
-{meal.side &&
+  {meal.side &&
  (Array.isArray(meal.side)
    ? meal.side.length > 0
    : Boolean(meal.side)) && (
@@ -5994,7 +6053,13 @@ fontSize: "15px",
      marginBottom: "8px",
     }}
    >
-    {mealType}
+    {mealType === "Brokastis" && "🍳 "}
+{mealType === "Pusdienas" && "🍝 "}
+{mealType === "Vakariņas" && "🥩 "}
+{mealType === "Deserts" && "🍰 "}
+{mealType === "Ciemos" && "🎉 "}
+{mealType === "Cits" && "🛍️ "}
+{mealType}
    </h4>
 
    {meals.map((meal) => (
@@ -6019,10 +6084,7 @@ fontSize: "15px",
       {meal.name}
      </div>
 
-     {meal.side &&
- (Array.isArray(meal.side)
-   ? meal.side.length > 0
-   : Boolean(meal.side)) && (
+
  <div
    style={{
      fontSize: "10px",
@@ -6034,12 +6096,9 @@ fontSize: "15px",
      ? meal.side.join(", ")
      : meal.side}
  </div>
-)}
+)
 
-     {meal.salad &&
- (Array.isArray(meal.salad)
-   ? meal.salad.length > 0
-   : Boolean(meal.salad)) && (
+
  <div
    style={{
      fontSize: "10px",
@@ -6051,7 +6110,7 @@ fontSize: "15px",
      ? meal.salad.join(", ")
      : meal.salad}
  </div>
-)}
+)
 {(
  mealProducts[meal.id]
  ??
@@ -6154,173 +6213,295 @@ fontSize: "15px",
  )
 )}
 <button
- onClick={() =>
- addMealProduct(meal)
- }
- style={{
-  width: "100%",
-  padding: "8px",
-  borderRadius: "8px",
-  border: "2px solid #1B5E20",
-  backgroundColor: "#A5D6A7",
-  color: "#000",
-  fontWeight: "bold",
-  fontSize: "14px",
- }}
+  onClick={() => addMealProduct(meal)}
+  style={{
+    width: "100%",
+    height: "34px",
+    padding: "0 8px",
+    boxSizing: "border-box",
+    borderRadius: "8px",
+    border: "2px solid #1B5E20",
+    backgroundColor: "#A5D6A7",
+    color: "#000",
+    fontWeight: "bold",
+    fontSize: "14px",
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  }}
 >
- ➕ Pievienot produktu
+  ➕ Pievienot produktu
 </button>
 
-{/* Piedevu un salātu produkti */}
+{/* Piedevas */}
 
-{[
-  ...(
-    Array.isArray(meal.side)
-      ? meal.side
-      : meal.side
-      ? [meal.side]
-      : []
-  ).flatMap(side =>
-    (sideProducts[side] || []).map(product => ({
-      product,
-      category: "side",
-      accessoryName: side,
-      source: `🍚 ${side}`,
-    }))
-  ),
-
-  ...(
-    Array.isArray(meal.salad)
-      ? meal.salad
-      : meal.salad
-      ? [meal.salad]
-      : []
-  ).flatMap(salad =>
-    (saladProducts[salad] || []).map(product => ({
-      product,
-      category: "salad",
-      accessoryName: salad,
-      source: `🥗 ${salad}`,
-    }))
-  ),
-]
-.filter(item => {
-
-  if (!item.product.trim()) return false;
-
-  const key = [
-    meal.id,
-    item.category,
-    item.accessoryName,
-    normalizeProductName(item.product),
-  ].join("|");
-
-  return !hiddenAccessoryProducts[key];
-
-})
-.map((item, index) => (
+{(
+  Array.isArray(meal.side)
+    ? meal.side
+    : meal.side
+    ? [meal.side]
+    : []
+).map(side => (
 
   <div
-    key={`${item.category}-${item.accessoryName}-${index}`}
+    key={`side-${side}`}
     style={{
-      marginTop: "6px",
+      marginTop: "8px",
     }}
   >
 
     <div
       style={{
-        fontSize: "10px",
-        color: "#555",
-        marginBottom: "3px",
-      }}
-    >
-      {item.source}
-    </div>
-
-    <div
-      style={{
-        display: "flex",
-        gap: "6px",
+        fontSize: "12px",
+        fontWeight: "bold",
+        color: "#000",
         marginBottom: "6px",
       }}
     >
-
-      <div
-        style={{
-          flex: 1,
-          minWidth: 0,
-          padding: "6px 8px",
-          border: "2px solid #000",
-          borderRadius: "8px",
-          backgroundColor: "#fff",
-          color: "#000",
-          fontSize: "14px",
-          overflowWrap: "anywhere",
-        }}
-      >
-        {item.product}
-      </div>
-
-      {/* Karodziņš */}
-
-      <button
-        type="button"
-        onClick={() =>
-          toggleShoppingFlag(
-            meal,
-            item.product,
-            index
-          )
-        }
-        style={{
-          width: "36px",
-          flexShrink: 0,
-          borderRadius: "8px",
-          border: "2px solid #F57F17",
-          backgroundColor: shoppingItems.some(
-            shoppingItem =>
-              normalizeProductName(
-                shoppingItem.product_name
-              ) ===
-              normalizeProductName(item.product)
-          )
-            ? "#FFB74D"
-            : "#fff",
-          color: "#000",
-          fontWeight: "bold",
-          cursor: "pointer",
-        }}
-      >
-        🚩
-      </button>
-
-      {/* Dzēšanas poga */}
-
-      <button
-        type="button"
-        onClick={() =>
-          removeAccessoryProduct(
-            meal,
-            item.category,
-            item.accessoryName,
-            item.product
-          )
-        }
-        style={{
-          width: "36px",
-          flexShrink: 0,
-          borderRadius: "8px",
-          border: "2px solid #B71C1C",
-          backgroundColor: "#EF5350",
-          color: "#000",
-          fontWeight: "bold",
-          cursor: "pointer",
-        }}
-      >
-        ❌
-      </button>
-
+      🍚 {side}
     </div>
+
+    {(sideProducts[side] || [])
+      .filter(product => {
+
+        if (!product.trim()) return false;
+
+        const key = [
+          meal.id,
+          "side",
+          side,
+          normalizeProductName(product),
+        ].join("|");
+
+        return !hiddenAccessoryProducts[key];
+
+      })
+      .map((product, index) => (
+
+        <div
+          key={`${side}-${index}`}
+          style={{
+            display: "flex",
+            gap: "6px",
+            marginBottom: "6px",
+          }}
+        >
+
+          <div
+            style={{
+              flex: 1,
+              minWidth: 0,
+              height: "34px",
+              padding: "6px 8px",
+              boxSizing: "border-box",
+              border: "2px solid #000",
+              borderRadius: "8px",
+              backgroundColor: "#fff",
+              color: "#000",
+              fontSize: "14px",
+              display: "flex",
+              alignItems: "center",
+              overflowWrap: "anywhere",
+              overflow: "hidden",
+            }}
+          >
+            {product}
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              toggleShoppingFlag(
+                meal,
+                product,
+                index
+              )
+            }
+            style={{
+              width: "36px",
+              height: "34px",
+              flexShrink: 0,
+              borderRadius: "8px",
+              border: "2px solid #F57F17",
+              backgroundColor: shoppingItems.some(
+                item =>
+                  normalizeProductName(item.product_name) ===
+                  normalizeProductName(product)
+              )
+                ? "#FFB74D"
+                : "#fff",
+              color: "#000",
+              cursor: "pointer",
+            }}
+          >
+            🚩
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              removeAccessoryProduct(
+                meal,
+                "side",
+                side,
+                product
+              )
+            }
+            style={{
+              width: "36px",
+              height: "34px",
+              flexShrink: 0,
+              borderRadius: "8px",
+              border: "2px solid #B71C1C",
+              backgroundColor: "#EF5350",
+              color: "#000",
+              cursor: "pointer",
+            }}
+          >
+            ❌
+          </button>
+
+        </div>
+
+      ))}
+
+  </div>
+
+))}
+
+
+{/* Salāti */}
+
+{(
+  Array.isArray(meal.salad)
+    ? meal.salad
+    : meal.salad
+    ? [meal.salad]
+    : []
+).map(salad => (
+
+  <div
+    key={`salad-${salad}`}
+    style={{
+      marginTop: "8px",
+    }}
+  >
+
+    <div
+      style={{
+        fontSize: "12px",
+        fontWeight: "bold",
+        color: "#000",
+        marginBottom: "6px",
+      }}
+    >
+      🥗 {salad}
+    </div>
+
+    {(saladProducts[salad] || [])
+      .filter(product => {
+
+        if (!product.trim()) return false;
+
+        const key = [
+          meal.id,
+          "salad",
+          salad,
+          normalizeProductName(product),
+        ].join("|");
+
+        return !hiddenAccessoryProducts[key];
+
+      })
+      .map((product, index) => (
+
+        <div
+          key={`${salad}-${index}`}
+          style={{
+            display: "flex",
+            gap: "6px",
+            marginBottom: "6px",
+          }}
+        >
+
+          <div
+            style={{
+              flex: 1,
+              minWidth: 0,
+              height: "34px",
+              padding: "6px 8px",
+              boxSizing: "border-box",
+              border: "2px solid #000",
+              borderRadius: "8px",
+              backgroundColor: "#fff",
+              color: "#000",
+              fontSize: "14px",
+              display: "flex",
+              alignItems: "center",
+              overflowWrap: "anywhere",
+              overflow: "hidden",
+            }}
+          >
+            {product}
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              toggleShoppingFlag(
+                meal,
+                product,
+                index
+              )
+            }
+            style={{
+              width: "36px",
+              height: "34px",
+              flexShrink: 0,
+              borderRadius: "8px",
+              border: "2px solid #F57F17",
+              backgroundColor: shoppingItems.some(
+                item =>
+                  normalizeProductName(item.product_name) ===
+                  normalizeProductName(product)
+              )
+                ? "#FFB74D"
+                : "#fff",
+              color: "#000",
+              cursor: "pointer",
+            }}
+          >
+            🚩
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              removeAccessoryProduct(
+                meal,
+                "salad",
+                salad,
+                product
+              )
+            }
+            style={{
+              width: "36px",
+              height: "34px",
+              flexShrink: 0,
+              borderRadius: "8px",
+              border: "2px solid #B71C1C",
+              backgroundColor: "#EF5350",
+              color: "#000",
+              cursor: "pointer",
+            }}
+          >
+            ❌
+          </button>
+
+        </div>
+
+      ))}
 
   </div>
 
