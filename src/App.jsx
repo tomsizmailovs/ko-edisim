@@ -3445,14 +3445,21 @@ style={{
   }}
  >
 
-  <div
-   style={{
+<div
+  style={{
     fontSize: "11px",
     fontWeight: "bold",
-   }}
-  >
-   {meal.name}
-  </div>
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    textAlign: "center",
+    minHeight: "24px",
+    lineHeight: "1.2",
+  }}
+>
+  {meal.name}
+</div>
+
 
 <div
   style={{
@@ -3466,9 +3473,12 @@ style={{
 <div
   style={{
     display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
     flexWrap: "wrap",
     gap: "4px 10px",
     marginTop: "2px",
+    textAlign: "center",
   }}
 >
 
@@ -5972,36 +5982,39 @@ fontSize: "15px",
   {meal.name}
 </div>
 
+<div
+  style={{
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: "4px 12px",
+    marginTop: "3px",
+    textAlign: "center",
+  }}
+>
   {meal.side &&
- (Array.isArray(meal.side)
-   ? meal.side.length > 0
-   : Boolean(meal.side)) && (
- <div
-   style={{
-     fontSize: "10px",
-     marginTop: "2px",
-   }}
- >
-   🍚 {Array.isArray(meal.side)
-     ? meal.side.join(", ")
-     : meal.side}
- </div>
-)}
+    (Array.isArray(meal.side)
+      ? meal.side.length > 0
+      : Boolean(meal.side)) && (
+      <div style={{ fontSize: "10px" }}>
+        🍚 {Array.isArray(meal.side)
+          ? meal.side.join(", ")
+          : meal.side}
+      </div>
+    )}
 
-{meal.salad &&
- (Array.isArray(meal.salad)
-   ? meal.salad.length > 0
-   : Boolean(meal.salad)) && (
- <div
-   style={{
-     fontSize: "10px",
-   }}
- >
-   🥗 {Array.isArray(meal.salad)
-     ? meal.salad.join(", ")
-     : meal.salad}
- </div>
-)}
+  {meal.salad &&
+    (Array.isArray(meal.salad)
+      ? meal.salad.length > 0
+      : Boolean(meal.salad)) && (
+      <div style={{ fontSize: "10px" }}>
+        🥗 {Array.isArray(meal.salad)
+          ? meal.salad.join(", ")
+          : meal.salad}
+      </div>
+    )}
+</div>
             </div>
           ))}
         </div>
@@ -6083,34 +6096,6 @@ fontSize: "15px",
      >
       {meal.name}
      </div>
-
-
- <div
-   style={{
-     fontSize: "10px",
-     marginBottom: "2px",
-     color: "#000",
-   }}
- >
-   🍚 {Array.isArray(meal.side)
-     ? meal.side.join(", ")
-     : meal.side}
- </div>
-)
-
-
- <div
-   style={{
-     fontSize: "10px",
-     marginBottom: "2px",
-     color: "#000",
-   }}
- >
-   🥗 {Array.isArray(meal.salad)
-     ? meal.salad.join(", ")
-     : meal.salad}
- </div>
-)
 {(
  mealProducts[meal.id]
  ??
