@@ -5958,6 +5958,116 @@ fontSize: "15px",
 >
  ➕ Pievienot produktu
 </button>
+
+{/* Piedevu un salātu produkti */}
+
+{[
+  ...(
+    Array.isArray(meal.side)
+      ? meal.side
+      : meal.side
+      ? [meal.side]
+      : []
+  ).flatMap(side =>
+    (sideProducts[side] || []).map(product => ({
+      product,
+      source: `🍚 ${side}`,
+    }))
+  ),
+
+  ...(
+    Array.isArray(meal.salad)
+      ? meal.salad
+      : meal.salad
+      ? [meal.salad]
+      : []
+  ).flatMap(salad =>
+    (saladProducts[salad] || []).map(product => ({
+      product,
+      source: `🥗 ${salad}`,
+    }))
+  ),
+]
+.filter(item => item.product.trim() !== "")
+.map((item, index) => (
+
+  <div
+    key={`${item.source}-${index}`}
+    style={{
+      marginTop: "6px",
+    }}
+  >
+
+    <div
+      style={{
+        fontSize: "10px",
+        color: "#555",
+        marginBottom: "3px",
+      }}
+    >
+      {item.source}
+    </div>
+
+    <div
+      style={{
+        display: "flex",
+        gap: "6px",
+        marginBottom: "6px",
+      }}
+    >
+
+      <div
+        style={{
+          flex: 1,
+          minWidth: 0,
+          padding: "6px 8px",
+          border: "2px solid #000",
+          borderRadius: "8px",
+          backgroundColor: "#fff",
+          color: "#000",
+          fontSize: "14px",
+          overflowWrap: "anywhere",
+        }}
+      >
+        {item.product}
+      </div>
+
+      <button
+        onClick={() =>
+          toggleShoppingFlag(
+            meal,
+            item.product,
+            index
+          )
+        }
+        style={{
+          width: "36px",
+          flexShrink: 0,
+          borderRadius: "8px",
+          border: "2px solid #F57F17",
+          backgroundColor: shoppingItems.some(
+            shoppingItem =>
+              normalizeProductName(
+                shoppingItem.product_name
+              ) ===
+              normalizeProductName(item.product)
+          )
+            ? "#FFB74D"
+            : "#fff",
+          color: "#000",
+          fontWeight: "bold",
+          cursor: "pointer",
+        }}
+      >
+        🚩
+      </button>
+
+    </div>
+
+  </div>
+
+))}
+
     </div>
    ))}
   </div>
