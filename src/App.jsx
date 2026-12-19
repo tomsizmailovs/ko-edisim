@@ -4702,7 +4702,7 @@ filter(
  marginBottom: "8px",
  }}
  >
- 🛒 Produkti
+ Produkti
  </h3>
 
   {newMealProducts.map(
@@ -5661,7 +5661,7 @@ onClick={() => {
  marginBottom: "8px",
  }}
  >
- 🛒 Produkti
+ Produkti
 </h3>
 
 
