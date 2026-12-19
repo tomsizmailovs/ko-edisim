@@ -3344,6 +3344,7 @@ if (currentPage === "mealPlans") {
 <div
   style={{
     display: "flex",
+    alignItems: "flex-start",
     overflowX: "auto",
     gap: "12px",
     scrollSnapType: "x mandatory",
