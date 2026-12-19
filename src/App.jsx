@@ -3191,6 +3191,12 @@ style={{
     lineHeight: "28px",
   }}
 >
+  {type === "Brokastis" && "🍳 "}
+  {type === "Pusdienas" && "🍝 "}
+  {type === "Vakariņas" && "🥩 "}
+  {type === "Deserts" && "🍰 "}
+  {type === "Ciemos" && "🎉 "}
+  {type === "Cits" && "🛍️ "}
   {type}
 </b>
 
@@ -3199,8 +3205,8 @@ style={{
  <div
   key={meal.name}
   style={{
-   padding: "4px",
-   marginBottom: "4px",
+   padding: "3px 4px",
+   marginBottom: "3px",
    border: "2px solid #FBC02D",
    borderRadius: "8px",
    backgroundColor: "#FFF59D",
@@ -5676,8 +5682,8 @@ fontSize: "15px",
                 )
               }
               style={{
-                padding: "6px",
-                marginBottom: "6px",
+                padding: "4px",
+                marginBottom: "4px",
                 border: "2px solid #FBC02D",
                 borderRadius: "8px",
                 backgroundColor: "#FFF59D",
