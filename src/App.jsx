@@ -151,6 +151,9 @@ function getMealProductsStorageKey(userId, databaseId) {
   return `mealProducts_${userId}_${databaseId}`;
 }
 
+function getHiddenAccessoryStorageKey(userId, databaseId) {
+  return `hiddenAccessoryProducts_${userId}_${databaseId}`;
+}
 
 export default function App() {
   const galleryInputRef = useRef(null);
@@ -187,6 +190,10 @@ const [selectedSalad, setSelectedSalad] = useState([]);
   const TEMPLATE_DATABASE_ID = 1;
   const [showCreateNamePopup, setShowCreateNamePopup]
  = useState(false);
+const [
+  hiddenAccessoryProducts,
+  setHiddenAccessoryProducts
+] = useState({});
 
 function TopNavigation() {
   return (
@@ -239,6 +246,10 @@ if (session?.user?.id && databaseId) {
   localStorage.removeItem(
     getMealProductsStorageKey(session.user.id, databaseId)
   );
+
+  localStorage.removeItem(
+    getHiddenAccessoryStorageKey(session.user.id, databaseId)
+  );
 }
 
 localStorage.removeItem("uiState");
@@ -253,6 +264,7 @@ localStorage.removeItem("uiState");
 });
 
      setMealProducts({});
+     setHiddenAccessoryProducts({});
 
       setMealType("");
       setSelectedTags([]);
@@ -554,8 +566,9 @@ useEffect(() => {
    Cits: [],
  });
 
-    setMealProducts({});
-    return;
+   setMealProducts({});
+setHiddenAccessoryProducts({});
+return;
   }
 
   const planKey = getMealPlanStorageKey(userId, databaseId);
@@ -606,6 +619,26 @@ useEffect(() => {
       : {}
   );
 
+  let hiddenProducts = {};
+
+try {
+  hiddenProducts = JSON.parse(
+    localStorage.getItem(
+      getHiddenAccessoryStorageKey(userId, databaseId)
+    ) || "{}"
+  );
+} catch (error) {
+  console.error(error);
+}
+
+setHiddenAccessoryProducts(
+  hiddenProducts &&
+  typeof hiddenProducts === "object" &&
+  !Array.isArray(hiddenProducts)
+    ? hiddenProducts
+    : {}
+);
+
   loadedStorageKeyRef.current = `${userId}_${databaseId}`;
   setLocalDataReady(true);
 
@@ -644,6 +677,28 @@ useEffect(() => {
   );
 
 }, [mealProducts, session?.user?.id, databaseId, localDataReady]);
+
+// Saglabājam paslēptos piedevu un salātu produktus
+useEffect(() => {
+  const userId = session?.user?.id;
+
+  if (!userId || !databaseId || !localDataReady) return;
+
+  const storageKey = `${userId}_${databaseId}`;
+
+  if (loadedStorageKeyRef.current !== storageKey) return;
+
+  localStorage.setItem(
+    getHiddenAccessoryStorageKey(userId, databaseId),
+    JSON.stringify(hiddenAccessoryProducts)
+  );
+
+}, [
+  hiddenAccessoryProducts,
+  session?.user?.id,
+  databaseId,
+  localDataReady
+]);
 
 function toggleTag(tag) {
   if (selectedTags.includes(tag)) {
@@ -1443,6 +1498,25 @@ function removeMealProduct(meal, index) {
  }));
 }
 
+function removeAccessoryProduct(
+  meal,
+  category,
+  accessoryName,
+  product
+) {
+  const key = [
+    meal.id,
+    category,
+    accessoryName,
+    normalizeProductName(product),
+  ].join("|");
+
+  setHiddenAccessoryProducts(current => ({
+    ...current,
+    [key]: true,
+  }));
+}
+
 async function deleteMealPlan(id) {
 
   const { error } =
@@ -1789,8 +1863,28 @@ setAllSalads(
 const sidesProductsMap = {};
 
 (sidesData || []).forEach(side => {
+
+  const existing =
+    sidesProductsMap[side.side_name] || [];
+
+  const incoming =
+    Array.isArray(side.products)
+      ? side.products
+      : [];
+
   sidesProductsMap[side.side_name] =
-    side.products || [];
+    Array.from(
+      new Map(
+        [...existing, ...incoming]
+          .map(product => product.trim())
+          .filter(Boolean)
+          .map(product => [
+            normalizeProductName(product),
+            product
+          ])
+      ).values()
+    );
+
 });
 
 setSideProducts(sidesProductsMap);
@@ -1799,8 +1893,28 @@ setSideProducts(sidesProductsMap);
 const saladsProductsMap = {};
 
 (saladsData || []).forEach(salad => {
+
+  const existing =
+    saladsProductsMap[salad.salad_name] || [];
+
+  const incoming =
+    Array.isArray(salad.products)
+      ? salad.products
+      : [];
+
   saladsProductsMap[salad.salad_name] =
-    salad.products || [];
+    Array.from(
+      new Map(
+        [...existing, ...incoming]
+          .map(product => product.trim())
+          .filter(Boolean)
+          .map(product => [
+            normalizeProductName(product),
+            product
+          ])
+      ).values()
+    );
+
 });
 
 setSaladProducts(saladsProductsMap);
@@ -2358,14 +2472,58 @@ function removeSideProduct(index) {
   }));
 }
 
+async function openSideEditor(sideName) {
+
+  if (!databaseId) return;
+
+  const { data, error } = await supabase
+    .from("meal_sides")
+    .select("products")
+    .eq("side_name", sideName)
+    .eq("database_id", databaseId);
+
+  if (error) {
+    console.error(error);
+    alert("Neizdevās ielādēt piedevas produktus");
+    return;
+  }
+
+  const products = Array.from(
+    new Map(
+      (data || [])
+        .flatMap(row => row.products || [])
+        .map(product => product.trim())
+        .filter(Boolean)
+        .map(product => [
+          normalizeProductName(product),
+          product
+        ])
+    ).values()
+  );
+
+  setSideProducts(current => ({
+    ...current,
+    [sideName]: products,
+  }));
+
+  setSelectedSideItem(sideName);
+}
+
 async function saveSideProducts() {
+
   if (!selectedSideItem || !databaseId) return;
 
-  const products = (
-    sideProducts[selectedSideItem] || []
-  )
-    .map(product => product.trim())
-    .filter(Boolean);
+  const products = Array.from(
+    new Map(
+      (sideProducts[selectedSideItem] || [])
+        .map(product => product.trim())
+        .filter(Boolean)
+        .map(product => [
+          normalizeProductName(product),
+          product
+        ])
+    ).values()
+  );
 
   const { error } = await supabase
     .from("meal_sides")
@@ -2380,6 +2538,7 @@ async function saveSideProducts() {
   }
 
   await loadMeals();
+
   setSelectedSideItem(null);
 }
 
@@ -2447,14 +2606,58 @@ function removeSaladProduct(index) {
   }));
 }
 
+async function openSaladEditor(saladName) {
+
+  if (!databaseId) return;
+
+  const { data, error } = await supabase
+    .from("meal_salads")
+    .select("products")
+    .eq("salad_name", saladName)
+    .eq("database_id", databaseId);
+
+  if (error) {
+    console.error(error);
+    alert("Neizdevās ielādēt salātu produktus");
+    return;
+  }
+
+  const products = Array.from(
+    new Map(
+      (data || [])
+        .flatMap(row => row.products || [])
+        .map(product => product.trim())
+        .filter(Boolean)
+        .map(product => [
+          normalizeProductName(product),
+          product
+        ])
+    ).values()
+  );
+
+  setSaladProducts(current => ({
+    ...current,
+    [saladName]: products,
+  }));
+
+  setSelectedSaladItem(saladName);
+}
+
 async function saveSaladProducts() {
+
   if (!selectedSaladItem || !databaseId) return;
 
-  const products = (
-    saladProducts[selectedSaladItem] || []
-  )
-    .map(product => product.trim())
-    .filter(Boolean);
+  const products = Array.from(
+    new Map(
+      (saladProducts[selectedSaladItem] || [])
+        .map(product => product.trim())
+        .filter(Boolean)
+        .map(product => [
+          normalizeProductName(product),
+          product
+        ])
+    ).values()
+  );
 
   const { error } = await supabase
     .from("meal_salads")
@@ -2469,6 +2672,7 @@ async function saveSaladProducts() {
   }
 
   await loadMeals();
+
   setSelectedSaladItem(null);
 }
 
@@ -3560,13 +3764,13 @@ if (card.value === "addSalad") {
   {allSides.map((side) => (
     <div
  key={side}
- onTouchStart={() => {
-   clearTimeout(longPressRef.current);
+onTouchStart={() => {
+  clearTimeout(longPressRef.current);
 
-   longPressRef.current = setTimeout(() => {
-     setSelectedSideItem(side);
-   }, 1200);
- }}
+  longPressRef.current = setTimeout(() => {
+    openSideEditor(side);
+  }, 1200);
+}}
  onTouchEnd={() => {
    clearTimeout(longPressRef.current);
  }}
@@ -3576,11 +3780,11 @@ if (card.value === "addSalad") {
  onTouchCancel={() => {
    clearTimeout(longPressRef.current);
  }}
- onContextMenu={(e) => {
-   e.preventDefault();
-   clearTimeout(longPressRef.current);
-   setSelectedSideItem(side);
- }}
+onContextMenu={(e) => {
+  e.preventDefault();
+  clearTimeout(longPressRef.current);
+  openSideEditor(side);
+}}
  style={{
     display: "flex",
     justifyContent: "center",
@@ -3855,12 +4059,12 @@ cursor: "pointer",
           <div
  key={salad}
  onTouchStart={() => {
-   clearTimeout(longPressRef.current);
+  clearTimeout(longPressRef.current);
 
-   longPressRef.current = setTimeout(() => {
-     setSelectedSaladItem(salad);
-   }, 1200);
- }}
+  longPressRef.current = setTimeout(() => {
+    openSaladEditor(salad);
+  }, 1200);
+}}
  onTouchEnd={() => {
    clearTimeout(longPressRef.current);
  }}
@@ -3870,11 +4074,11 @@ cursor: "pointer",
  onTouchCancel={() => {
    clearTimeout(longPressRef.current);
  }}
- onContextMenu={(e) => {
-   e.preventDefault();
-   clearTimeout(longPressRef.current);
-   setSelectedSaladItem(salad);
- }}
+onContextMenu={(e) => {
+  e.preventDefault();
+  clearTimeout(longPressRef.current);
+  openSaladEditor(salad);
+}}
  style={{
               display: "flex",
     justifyContent: "center",
@@ -5971,6 +6175,8 @@ fontSize: "15px",
   ).flatMap(side =>
     (sideProducts[side] || []).map(product => ({
       product,
+      category: "side",
+      accessoryName: side,
       source: `🍚 ${side}`,
     }))
   ),
@@ -5984,15 +6190,30 @@ fontSize: "15px",
   ).flatMap(salad =>
     (saladProducts[salad] || []).map(product => ({
       product,
+      category: "salad",
+      accessoryName: salad,
       source: `🥗 ${salad}`,
     }))
   ),
 ]
-.filter(item => item.product.trim() !== "")
+.filter(item => {
+
+  if (!item.product.trim()) return false;
+
+  const key = [
+    meal.id,
+    item.category,
+    item.accessoryName,
+    normalizeProductName(item.product),
+  ].join("|");
+
+  return !hiddenAccessoryProducts[key];
+
+})
 .map((item, index) => (
 
   <div
-    key={`${item.source}-${index}`}
+    key={`${item.category}-${item.accessoryName}-${index}`}
     style={{
       marginTop: "6px",
     }}
@@ -6032,7 +6253,10 @@ fontSize: "15px",
         {item.product}
       </div>
 
+      {/* Karodziņš */}
+
       <button
+        type="button"
         onClick={() =>
           toggleShoppingFlag(
             meal,
@@ -6060,6 +6284,32 @@ fontSize: "15px",
         }}
       >
         🚩
+      </button>
+
+      {/* Dzēšanas poga */}
+
+      <button
+        type="button"
+        onClick={() =>
+          removeAccessoryProduct(
+            meal,
+            item.category,
+            item.accessoryName,
+            item.product
+          )
+        }
+        style={{
+          width: "36px",
+          flexShrink: 0,
+          borderRadius: "8px",
+          border: "2px solid #B71C1C",
+          backgroundColor: "#EF5350",
+          color: "#000",
+          fontWeight: "bold",
+          cursor: "pointer",
+        }}
+      >
+        ❌
       </button>
 
     </div>
