@@ -3431,96 +3431,99 @@ style={{
   {type}
 </b>
 
-      {meals.map((meal) => (
+{meals.map((meal) => (
 
- <div
-  key={meal.name}
-  style={{
-   padding: "3px 4px",
-   marginBottom: "3px",
-   border: "2px solid #FBC02D",
-   borderRadius: "8px",
-   backgroundColor: "#FFF59D",
-   color: "#222",
-  }}
- >
+  <div
+    key={meal.name}
+    style={{
+      padding: "6px 8px",
+      marginBottom: "3px",
+      border: "2px solid #FBC02D",
+      borderRadius: "8px",
+      backgroundColor: "#FFF59D",
+      color: "#222",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      boxSizing: "border-box",
+      width: "100%",
+    }}
+  >
 
-<div
-  style={{
-    fontSize: "11px",
-    fontWeight: "bold",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    textAlign: "center",
-    minHeight: "24px",
-    lineHeight: "1.2",
-  }}
->
-  {meal.name}
-</div>
+    {/* Ēdiena nosaukums */}
 
+    <div
+      style={{
+        width: "100%",
+        fontSize: "11px",
+        fontWeight: "bold",
+        lineHeight: "1.3",
+        textAlign: "center",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      {meal.name}
+    </div>
 
-<div
-  style={{
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "4px 12px",
-    marginTop: "2px",
-  }}
->
+    {/* Piedevas un salāti */}
 
-<div
-  style={{
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: "4px 10px",
-    marginTop: "2px",
-    textAlign: "center",
-  }}
->
+    <div
+      style={{
+        width: "100%",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: "4px 12px",
+        marginTop: "3px",
+        textAlign: "center",
+      }}
+    >
 
-  {meal.side &&
-    (Array.isArray(meal.side)
-      ? meal.side.length > 0
-      : Boolean(meal.side)) && (
+      {meal.side &&
+        (Array.isArray(meal.side)
+          ? meal.side.length > 0
+          : Boolean(meal.side)) && (
 
-      <div
-        style={{
-          fontSize: "9px",
-        }}
-      >
-        🍚 {Array.isArray(meal.side)
-          ? meal.side.join(", ")
-          : meal.side}
-      </div>
+          <div
+            style={{
+              fontSize: "9px",
+              lineHeight: "1.2",
+              textAlign: "center",
+            }}
+          >
+            🍚 {Array.isArray(meal.side)
+              ? meal.side.join(", ")
+              : meal.side}
+          </div>
 
-    )}
+        )}
 
-  {meal.salad &&
-    (Array.isArray(meal.salad)
-      ? meal.salad.length > 0
-      : Boolean(meal.salad)) && (
+      {meal.salad &&
+        (Array.isArray(meal.salad)
+          ? meal.salad.length > 0
+          : Boolean(meal.salad)) && (
 
-      <div
-        style={{
-          fontSize: "9px",
-        }}
-      >
-        🥗 {Array.isArray(meal.salad)
-          ? meal.salad.join(", ")
-          : meal.salad}
-      </div>
+          <div
+            style={{
+              fontSize: "9px",
+              lineHeight: "1.2",
+              textAlign: "center",
+            }}
+          >
+            🥗 {Array.isArray(meal.salad)
+              ? meal.salad.join(", ")
+              : meal.salad}
+          </div>
 
-    )}
+        )}
 
-</div>
+    </div>
 
-</div>
-
- </div>
+  </div>
 
 ))}
     </div>
