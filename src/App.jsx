@@ -3184,8 +3184,8 @@ if (currentPage === "shopping") {
   style={{
     flex: 1,
     minWidth: 0,
-    height: "34px",
-    padding: "6px 8px",
+    height: "40px",
+    padding: "8px",
     borderRadius: "8px",
     border: "2px solid #000",
     backgroundColor: "#fff",
@@ -3198,22 +3198,21 @@ if (currentPage === "shopping") {
   <button
  onClick={addShoppingItem}
  style={{
-  width: "26px",
-  height: "26px",
+  width: "40px",
+  height: "40px",
   flexShrink: 0,
   padding: 0,
-  borderRadius: "6px",
+  borderRadius: "8px",
   border: "2px solid #1B5E20",
   backgroundColor: "#A5D6A7",
   color: "#1B5E20",
   fontWeight: "bold",
-  fontSize: "14px",
+  fontSize: "18px",
   cursor: "pointer",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
   lineHeight: 1,
-  alignSelf: "center",
 }}
 >
  ➕
@@ -3232,17 +3231,21 @@ if (currentPage === "shopping") {
   >
     <div
       style={{
-        flex: 1,
-        minWidth: 0,
-        padding: "7px 8px",
-        border: "2px solid #000",
-        borderRadius: "8px",
-        backgroundColor: "#fff",
-        color: "#000",
-        fontSize: "14px",
-        lineHeight: "1.3",
-        overflowWrap: "anywhere",
-      }}
+  flex: 1,
+  minWidth: 0,
+  height: "40px",
+  padding: "8px",
+  border: "2px solid #000",
+  borderRadius: "8px",
+  backgroundColor: "#fff",
+  color: "#000",
+  fontSize: "14px",
+  lineHeight: "1.3",
+  boxSizing: "border-box",
+  display: "flex",
+  alignItems: "center",
+  overflowWrap: "anywhere",
+}}
     >
       {item.product_name}
     </div>
@@ -3250,16 +3253,16 @@ if (currentPage === "shopping") {
     <button
       onClick={() => deleteShoppingItem(item.id)}
       style={{
-        width: "26px",
-        height: "26px",
+        width: "40px",
+        height: "40px",
         flexShrink: 0,
         padding: 0,
-        borderRadius: "6px",
+        borderRadius: "8px",
         border: "2px solid #B71C1C",
         backgroundColor: "#FFCDD2",
         color: "#B71C1C",
         fontWeight: "bold",
-        fontSize: "14px",
+        fontSize: "16px",
         cursor: "pointer",
         display: "flex",
         alignItems: "center",
@@ -3460,14 +3463,16 @@ if (currentPage === "settings") {
     invite => invite.status !== "declined"
   );
 
-  return (
-    <div
-      style={{
-        maxWidth: "380px",
-        margin: "0 auto",
-        padding: "12px",
-      }}
-    >
+ return (
+  <div
+    style={{
+      width: "100%",
+      maxWidth: "100%",
+      margin: "0 auto",
+      padding: "12px",
+      boxSizing: "border-box",
+    }}
+  >
       <TopNavigation />
 
 <div style={{ height: "10px" }} />
@@ -3540,7 +3545,7 @@ if (currentPage === "settings") {
     width: "100%",
     padding: "10px",
     marginTop: "12px",
-    marginBottom: "16px",
+    marginBottom: "8px",
     borderRadius: "12px",
     border: "2px solid #B71C1C",
     backgroundColor: "#EF5350",
@@ -3558,7 +3563,7 @@ if (currentPage === "settings") {
     display: "grid",
     gridTemplateColumns: "1fr 1fr",
     gap: "10px",
-    marginTop: "12px",
+    marginTop: "8px",
   }}
 >
 
