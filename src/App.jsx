@@ -1698,19 +1698,34 @@ async function toggleShoppingFlag(meal, product, index) {
 }
 
 async function deleteShoppingItem(id) {
- const { error } = await supabase
-   .from("shopping_items")
-   .delete()
-   .eq("id", id)
-   .eq("database_id", databaseId);
 
- if (error) {
-   console.error("Produkta dzēšanas kļūda:", error);
-   alert("Neizdevās izdzēst produktu");
-   return;
- }
+  if (!databaseId) return;
 
- await loadShoppingItems();
+  // Uzreiz noņemam preci no ekrāna
+  setShoppingItems(current =>
+    current.filter(item => item.id !== id)
+  );
+
+  // Dzēšam preci Supabase
+  const { error } = await supabase
+    .from("shopping_items")
+    .delete()
+    .eq("id", id)
+    .eq("database_id", databaseId);
+
+  if (error) {
+    console.error("Produkta dzēšanas kļūda:", error);
+
+    // Kļūdas gadījumā atjaunojam sarakstu
+    await loadShoppingItems();
+
+    alert("Neizdevās izdzēst produktu");
+    return;
+  }
+
+  // Pēc veiksmīgas dzēšanas sarakstu
+  // atkārtoti neielādējam.
+  // Realtime sinhronizācija jau darbojas.
 }
 
 async function addShoppingItem() {
