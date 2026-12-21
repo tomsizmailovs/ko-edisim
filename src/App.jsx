@@ -3183,15 +3183,6 @@ if (currentPage === "shopping") {
 
      <div style={{ height: "10px" }} />
 
-     <div
-       style={{
-         backgroundColor: "#F5F5F5",
-         padding: "12px",
-         borderRadius: "16px",
-         border: "1px solid #E0E0E0",
-       }}
-     >
-
        <div
   style={{
     display: "flex",
@@ -3251,7 +3242,21 @@ if (currentPage === "shopping") {
 </button>
 </div>
 
-       {shoppingItems.map(item => (
+<div
+  style={{
+    backgroundColor: "#F5F5F5",
+    padding: "12px",
+    borderRadius: "16px",
+    border: "1px solid #E0E0E0",
+
+    maxHeight: "calc(100dvh - 160px)",
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    WebkitOverflowScrolling: "touch",
+  }}
+>
+
+{shoppingItems.map(item => (
   <div
     key={item.id}
     style={{
@@ -3271,7 +3276,7 @@ if (currentPage === "shopping") {
   borderRadius: "8px",
   backgroundColor: "#fff",
   color: "#000",
-  fontSize: "14px",
+  fontSize: "16px",
   lineHeight: "1.3",
   boxSizing: "border-box",
   display: "flex",
