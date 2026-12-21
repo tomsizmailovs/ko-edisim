@@ -4713,7 +4713,7 @@ filter(
 
 {hasLunchDinner && <DoubleLine />}
 
-{primaryMealType && (
+{primaryMealType && !newMealTypes.includes("Cits") && (
  <>
  <h3
  style={{
