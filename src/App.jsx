@@ -3257,6 +3257,8 @@ if (currentPage === "shopping") {
 </button>
 </div>
 
+{shoppingItems.length > 0 && (
+
 <div
   style={{
     backgroundColor: "#F5F5F5",
@@ -3328,6 +3330,7 @@ if (currentPage === "shopping") {
 ))}
 
      </div>
+)}
    </div>
  );
 }
